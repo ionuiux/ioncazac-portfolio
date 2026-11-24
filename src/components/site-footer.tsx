@@ -7,8 +7,8 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
-// Laid out like the "Connect" section on alicezhao.work: a band of dots, a big
-// line on the left, every way to reach Ion on the right, then the small print.
+// Laid out like the "Connect" section on alicezhao.work: a big line on the
+// left, every way to reach Ion on the right, then the small print.
 export async function SiteFooter() {
   const year = await currentYear();
   const handle = (href: string) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
@@ -22,7 +22,6 @@ export async function SiteFooter() {
 
   return (
     <footer id="contact" className="scroll-mt-14 pt-16 pb-8 sm:pt-24">
-      <div className="dot-rule" />
       <div className="grid gap-12 pt-8 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <h2 className="text-[14px] font-semibold">Contact</h2>

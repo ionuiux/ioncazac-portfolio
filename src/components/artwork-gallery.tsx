@@ -48,9 +48,7 @@ export function ArtworkGallery() {
               aria-haspopup="dialog"
               className="group block w-full cursor-zoom-in text-left"
             >
-              {/* Rounded like the case study window; `isolate` keeps the corners
-                  clipped while the picture zooms on hover (Safari). */}
-              <div className="relative isolate aspect-[4/3] overflow-hidden rounded-[14px] bg-subtle sm:rounded-[20px]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-subtle">
                 <Image
                   src={art.src}
                   alt={art.title}
