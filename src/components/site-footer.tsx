@@ -21,7 +21,7 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer id="contact" className="pt-16 pb-8 sm:pt-24">
+    <footer id="contact" className="scroll-mt-14 pt-16 pb-8 sm:pt-24">
       <div className="dot-rule" />
       <div className="grid gap-12 pt-8 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">

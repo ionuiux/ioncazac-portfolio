@@ -13,7 +13,9 @@ export function SmoothScroll() {
   const reducedMotion = useReducedMotion(true);
   if (reducedMotion) return null;
   return (
-    <ReactLenis root options={{ lerp: 0.1, anchors: true }}>
+    // In-page links land 56px lower, below the homepage's sticky top bar (the
+    // same height as its h-14; scroll-margin does this when Lenis is off).
+    <ReactLenis root options={{ lerp: 0.1, anchors: { offset: -56 } }}>
       <StopGlideOnNavigation />
     </ReactLenis>
   );

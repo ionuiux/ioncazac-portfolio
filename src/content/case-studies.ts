@@ -161,9 +161,6 @@ export type CaseStudy = {
   platform: string;
   // Two colours for the cover background and the tinted image panels.
   accent: [string, string];
-  // Homepage only: the colour of this case study's tab and window in the case
-  // study section, from the company's brand, and the colour of the text on it.
-  folder?: { background: string; foreground: string };
   // Story layout only: a third brand colour for the big numbers on the dark panel.
   highlight?: string;
   // Either a single cover image, or up to three screens arranged as a mockup.
@@ -197,8 +194,6 @@ export const caseStudies: CaseStudy[] = [
     // Flovi's brand colours: Midnight, Sky and Mint (brand guidelines v1.0).
     accent: ["#1d1a58", "#3f39b9"],
     highlight: "#37db88",
-    // Flovi's Midnight.
-    folder: { background: "#1d1a58", foreground: "#ffffff" },
     cover: "/work/flovi/cover.jpg",
     coverPosition: "60% 0%",
     disclaimer:
@@ -492,8 +487,6 @@ export const caseStudies: CaseStudy[] = [
     // for the big numbers on the dark panel).
     accent: ["#02202e", "#00818a"],
     highlight: "#00fcfb",
-    // ORB's aqua, with its dark navy for text.
-    folder: { background: "#00fcfb", foreground: "#02202e" },
     cover: "/work/orb/hero.webp",
     coverPosition: "62% center",
     disclaimer:
@@ -761,8 +754,6 @@ export const caseStudies: CaseStudy[] = [
     // is kept for the big numbers on the dark panel.
     accent: ["#05211b", "#1a8467"],
     highlight: "#25b48e",
-    // Profit.com's green, with its dark green for text.
-    folder: { background: "#25b48e", foreground: "#05211b" },
     cover: "/work/profit/discover-analyze-profit.webp",
     disclaimer:
       "All numbers, screenshots and brand materials in this case study are the property of Profit.com. This case study is for demonstration only, and all trademarks used belong to Profit.com.",
@@ -1026,8 +1017,6 @@ export const caseStudies: CaseStudy[] = [
     team: "Product, engineering",
     platform: "IDE plugins, Web",
     accent: ["#13132b", "#5b5ee6"],
-    // Digma's purple.
-    folder: { background: "#5b5ee6", foreground: "#ffffff" },
     cover: "/work/digma/ide-plugin.webp",
     disclaimer:
       "All numbers, screenshots and brand materials in this case study are the property of Digma. This case study is for demonstration only, and all trademarks used belong to Digma.",

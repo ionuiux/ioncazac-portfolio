@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArtworkGallery } from "@/components/artwork-gallery";
-import { CaseBrowser, type CaseTab } from "@/components/case-browser";
+import { CaseStudyCard } from "@/components/case-study-card";
+import { HorizontalScroll } from "@/components/horizontal-scroll";
 import { Portrait } from "@/components/portrait";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { SiteFooter } from "@/components/site-footer";
 import { dribbbleUrl } from "@/content/artworks";
-import { caseStudies, type StoryBlock } from "@/content/case-studies";
+import { caseStudies } from "@/content/case-studies";
 import { cv } from "@/content/cv";
 import { awards, clients, earlierExperience, experience, profile, testimonials } from "@/content/profile";
 
@@ -51,24 +52,6 @@ const personJsonLd = {
   },
 };
 
-// Each case study as a tab in the case study window, in its company's colours, with its
-// first three key results (from the results panel of its story).
-type Results = Extract<StoryBlock, { type: "results" }>;
-const cases: CaseTab[] = caseStudies.map((study) => ({
-  slug: study.slug,
-  client: study.client,
-  // Short enough for a tab on a phone: "ORB", "Profit".
-  tab: study.client.split(" ")[0].replace(/\.com$/, ""),
-  title: study.title,
-  year: study.year,
-  tags: study.category.split(" · "),
-  metrics: (study.story?.find((block): block is Results => block.type === "results")?.numbers ?? []).slice(0, 3),
-  cover: study.cover ?? "",
-  coverPosition: study.coverPosition,
-  background: study.folder?.background ?? study.accent[0],
-  foreground: study.folder?.foreground ?? "#ffffff",
-}));
-
 // The layout follows alicezhao.work: a short line about Ion and the section
 // links on top, a big two-tone statement, then sections that each start with a
 // band of dots and a small label, with their content in the wider right column
@@ -83,11 +66,14 @@ export default function Home() {
       <RevealOnScroll />
 
       {/* Top bar. On narrow phones the links wrap onto their own row. */}
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 text-[14px]">
-        <p className="font-medium">
-          {profile.name} <span className="text-muted">· {profile.tagline}</span>
+      {/* Top bar: stays at the top while the page scrolls, on a white, slightly
+          see-through band that runs into the side margins. Always one row (56px
+          tall): on phones the tagline hides and the links get closer together. */}
+      <header className="sticky top-0 z-50 -mx-[var(--side)] flex h-14 items-center justify-between gap-3 bg-background/90 px-[var(--side)] text-[12.5px] backdrop-blur-md sm:gap-4 sm:text-[14px]">
+        <p className="shrink-0 font-medium">
+          {profile.name} <span className="hidden text-muted sm:inline">· {profile.tagline}</span>
         </p>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <nav className="flex min-w-0 items-center gap-x-2.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] *:text-[12.5px] sm:gap-x-5 sm:*:text-[14px]">
           <a href="#work" className="link-button">
             Work
           </a>
@@ -106,28 +92,26 @@ export default function Home() {
         </nav>
       </header>
 
-      {/* Intro: a big statement, black then grey, with the portrait beside it. */}
-      <section className="relative isolate flex flex-col pt-10 pb-10 sm:pt-16 lg:min-h-[calc(100svh-4.5rem)] lg:pt-0">
+      {/* Intro: the portrait, then a big statement, black then grey, over a still
+          field of dots. Everything on it has a white backing (each line of the
+          statement too), so the dots stop around it instead of running under it. */}
+      <section className="relative isolate flex flex-col pt-10 pb-16 sm:pt-14 lg:min-h-[calc(100svh-3.5rem)] lg:justify-center lg:pt-8">
         <div aria-hidden className="dot-field pointer-events-none absolute inset-0 -z-10" />
-        <div className="flex flex-1 flex-col-reverse gap-8 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="lg:col-span-8 xl:col-span-9">
-            <h1 className="max-w-[30ch] text-[30px] leading-[1.14] font-semibold tracking-[-0.03em] text-pretty sm:text-[42px] sm:leading-[1.12] xl:text-5xl">
-              Hi, I’m Ion, I turn digital products into simple, AI-native ones, and ship them in code.{" "}
-              <span className="text-neutral-400">
-                12+ years across mobility, fintech and developer tools, most recently at Flovi, Digma, Profit.com, ORB and more.
-              </span>
-            </h1>
-          </div>
-          <div className="lg:col-span-4 lg:flex lg:justify-end xl:col-span-3">
-            <div className="group/photo relative w-fit">
-              <Portrait />
-              <Available />
-            </div>
-          </div>
+        <div className="group/photo relative w-fit">
+          <Portrait />
+          <Available />
         </div>
+        <h1 className="mt-8 max-w-[30ch] text-[30px] leading-[1.14] font-semibold tracking-[-0.03em] text-pretty sm:mt-10 sm:text-[42px] sm:leading-[1.12] xl:text-5xl">
+          <span className="bg-background [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
+            Hi, I’m Ion, I turn digital products into simple, AI-native ones, and ship them in code.{" "}
+            <span className="text-neutral-400">
+              12+ years across B2B and B2C products, most recently at Flovi, Digma, Profit.com, ORB and more.
+            </span>
+          </span>
+        </h1>
 
         {/* Logo strip: three identical copies slide right in a seamless loop (see .logo-marquee in globals.css). */}
-        <div className="logo-marquee mt-14 lg:mt-10">
+        <div className="logo-marquee mt-14 bg-background py-4 lg:mt-16">
           <div className="logo-track">
             {[0, 1, 2].map((copy) => (
               <ul key={copy} aria-hidden={copy > 0 || undefined} className="logo-set">
@@ -148,28 +132,31 @@ export default function Home() {
             ))}
           </div>
         </div>
-
-        <a href="#work" className="link-button mt-10 self-start">
-          Selected work ↓
-        </a>
       </section>
 
-      {/* Case studies: one browser-like window, a tab per company. */}
-      <section id="work" className="scroll-mt-4">
-        <div className="dot-rule" />
-        <SectionHead
-          label="Selected work"
-          aside={
-            <Link href="/portfolio" className="link-button">
-              All work on one page →
-            </Link>
+      {/* Case studies: one row of cards; the page pins here and scrolls them sideways. */}
+      <section id="work" className="scroll-mt-14">
+        <HorizontalScroll
+          count={caseStudies.length}
+          head={
+            <SectionHead
+              label="Selected work"
+              aside={
+                <Link href="/portfolio" className="link-button">
+                  All work on one page →
+                </Link>
+              }
+            />
           }
-        />
-        <CaseBrowser cases={cases} />
+        >
+          {caseStudies.map((study, i) => (
+            <CaseStudyCard key={study.slug} study={study} size="slide" index={i} />
+          ))}
+        </HorizontalScroll>
       </section>
 
       {/* Experience: company and dates on the left, what came of it on the right. */}
-      <section id="experience" className="pt-16 sm:pt-24">
+      <section id="experience" className="scroll-mt-14 pt-16 sm:pt-24">
         <div className="dot-rule" />
         <SectionHead label="Experience" />
         <ul className="mt-6 lg:mt-0">
@@ -219,7 +206,7 @@ export default function Home() {
       </section>
 
       {/* Recommendations */}
-      <section id="recommendations" className="pt-16 sm:pt-24">
+      <section id="recommendations" className="scroll-mt-14 pt-16 sm:pt-24">
         <div className="dot-rule" />
         <SectionHead label="Recommendations" />
         <div className="lg:grid lg:grid-cols-12 lg:gap-6">
@@ -249,7 +236,7 @@ export default function Home() {
       </section>
 
       {/* Design shots */}
-      <section id="shots" className="pt-16 pb-8 sm:pt-24">
+      <section id="shots" className="scroll-mt-14 pt-16 pb-8 sm:pt-24">
         <div className="dot-rule" />
         <SectionHead
           label="Design shots"
@@ -271,13 +258,12 @@ export default function Home() {
 
 // A small green dot on the bottom-right edge of the photo (where the circle's
 // edge crosses 45°, 14.6% in from the corner) that opens into a chip saying Ion
-// is available while the photo or the dot is hovered. On laptops the photo sits
-// at the right of the page, so the chip grows to the left; on phones it sits at
-// the left, so it grows to the right. Touch screens can't hover, so there it
-// shows open. The text is always there for screen readers.
+// is available while the photo or the dot is hovered. The photo sits at the
+// left of the page, so the chip grows to the right. Touch screens can't hover,
+// so there it shows open. The text is always there for screen readers.
 function Available() {
   return (
-    <span className="absolute bottom-[calc(14.6%-11px)] left-[calc(85.4%-11px)] z-10 flex items-center rounded-full bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/5 lg:right-[calc(14.6%-11px)] lg:left-auto lg:flex-row-reverse">
+    <span className="absolute bottom-[calc(14.6%-11px)] left-[calc(85.4%-11px)] z-10 flex items-center rounded-full bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/5">
       <span aria-hidden className="size-3.5 shrink-0 rounded-full bg-emerald-500" />
       <span className="max-w-0 overflow-hidden text-[13px] leading-none font-medium whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/photo:max-w-[220px] group-hover/photo:px-2 group-hover/photo:opacity-100 [@media(hover:none)]:max-w-[220px] [@media(hover:none)]:px-2 [@media(hover:none)]:opacity-100">
         Available for new offers
