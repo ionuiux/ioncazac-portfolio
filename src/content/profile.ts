@@ -11,9 +11,9 @@ export const profile = {
   intro:
     "I turn messy B2B products into simple, AI-native ones, and ship them in code. 12+ years across mobility, fintech and developer tools, most recently as an AI-native product builder at Flovi. Product designer, owner, mentor and early AI adopter. Red Dot Award 2024.",
   // The line under the intro; the first item gets a green "available" dot.
-  status: ["Available now", "B2B contract or full-time", "EU citizen", "Remote EU / US or relocation in the EU"],
+  status: ["Available now", "B2B contract or full-time", "EU citizen", "Remote EU / US"],
   email: "hi@ioncazac.com",
-  availability: "Available now for B2B contracts or full-time roles. Remote EU / US, or relocation in the EU.",
+  availability: "Available now for B2B contracts or full-time roles.",
   recommendationsUrl: "https://www.linkedin.com/in/ion-cazac/details/recommendations/",
   linkedin: "https://www.linkedin.com/in/ion-cazac/",
   // Your CV lives in /public. Replace that file to update the Download CV button.

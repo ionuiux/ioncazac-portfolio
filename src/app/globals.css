@@ -111,6 +111,22 @@ body {
   }
 }
 
+/* Dotted textures, inspired by alicezhao.work but kept still (no pointer or
+   background animation): a field of dots behind the homepage intro, and a band
+   of dots between sections. */
+.dot-field {
+  background-image: radial-gradient(circle, #cfcfcf 1.1px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.dot-rule {
+  height: 44px;
+  background-image: radial-gradient(circle, #d4d4d4 1.1px, transparent 1.6px);
+  background-size: 22px 22px;
+  background-position: 11px 0;
+}
+
 /* One look for every text button on the site (the email links keep their own big style).
    In the components layer, so utilities like mt-3 still apply alongside it. */
 @layer components {

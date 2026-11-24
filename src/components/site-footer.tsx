@@ -7,46 +7,63 @@ async function currentYear() {
   return new Date().getFullYear();
 }
 
+// Laid out like the "Connect" section on alicezhao.work: a band of dots, a big
+// line on the left, every way to reach Ion on the right, then the small print.
 export async function SiteFooter() {
   const year = await currentYear();
+  const handle = (href: string) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  type Way = { label: string; value: string; href: string; external?: boolean; download?: boolean; internal?: boolean };
+  const ways: Way[] = [
+    { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    ...profile.links.map((link) => ({ label: link.label, value: handle(link.href), href: link.href, external: true })),
+    { label: "CV", value: "Download the PDF", href: profile.cv, download: true },
+    { label: "Portfolio", value: "All work on one page", href: "/portfolio", internal: true },
+  ];
+
   return (
-    <footer id="contact" className="border-t border-line pt-24 pb-10 text-center">
-      <h2 className="text-4xl font-medium tracking-tight sm:text-6xl">Get in touch</h2>
-      <p className="mt-4 text-[17px] text-muted text-balance sm:whitespace-nowrap">
-        {profile.availability}
-      </p>
-      <a
-        href={`mailto:${profile.email}`}
-        className="link-line mt-8 inline-block text-2xl font-medium tracking-tight [--line:2px] sm:text-4xl"
-      >
-        {profile.email}
-      </a>
-      <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
-        <li>
-          <Link href="/portfolio" className="link-button">
-            Portfolio
-          </Link>
-        </li>
-        <li>
-          <a href={profile.cv} download className="link-button">
-            Download CV ↗
-          </a>
-        </li>
-        {profile.links.map((link) => (
-          <li key={link.href}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              className="link-button"
-            >
-              {link.label} ↗
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-24 flex items-center justify-between text-[12px] text-muted">
-        <p>© {year} {profile.name}. All rights reserved.</p>
+    <footer id="contact" className="pt-16 pb-8 sm:pt-24">
+      <div className="dot-rule" />
+      <div className="grid gap-12 pt-8 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <h2 className="text-[14px] font-semibold">Contact</h2>
+          <p className="mt-8 text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Let’s work together.</p>
+          <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">{profile.availability}</p>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-8 self-end sm:grid-cols-3 lg:col-span-6 lg:col-start-7">
+          {ways.map((way) => {
+            const text = (
+              <>
+                <span className="block text-[15px] font-semibold">
+                  {way.label} <span aria-hidden>{way.internal ? "→" : "↗"}</span>
+                </span>
+                <span className="mt-1 block truncate text-[13px] text-muted">{way.value}</span>
+              </>
+            );
+            return (
+              <li key={way.label} className="min-w-0">
+                {way.internal ? (
+                  <Link href={way.href} className="group block">
+                    {text}
+                  </Link>
+                ) : (
+                  <a
+                    href={way.href}
+                    className="group block"
+                    {...(way.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                    {...(way.download ? { download: true } : {})}
+                  >
+                    {text}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="mt-20 flex items-center justify-between text-[12px] text-muted sm:mt-28">
+        <p>
+          © {year} {profile.name}. All rights reserved.
+        </p>
         <a href="#top" className="link-button">
           Back to top ↑
         </a>
