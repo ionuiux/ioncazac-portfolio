@@ -54,8 +54,8 @@ const personJsonLd = {
 
 // The layout follows alicezhao.work: a short line about Ion and the section
 // links on top, a big two-tone statement, then sections that each start with a
-// band of dots and a small label, with their content in the wider right column
-// on laptops (12-column grid: label in 3, content in 9).
+// small label, with their content in the wider right column on laptops
+// (12-column grid: label in 3, content in 9).
 export default function Home() {
   return (
     <main className="site-container">
@@ -95,7 +95,7 @@ export default function Home() {
       {/* Intro: the portrait, then a big statement, black then grey, over a still
           field of dots. Everything on it has a white backing (each line of the
           statement too), so the dots stop around it instead of running under it. */}
-      <section className="relative isolate flex flex-col pt-10 pb-16 sm:pt-14 lg:min-h-[calc(100svh-3.5rem)] lg:justify-center lg:pt-8">
+      <section className="relative isolate flex flex-col pt-10 pb-8 sm:pt-14 lg:min-h-[calc(100svh-3.5rem)] lg:justify-center lg:pt-8">
         <div aria-hidden className="dot-field pointer-events-none absolute inset-0 -z-10" />
         <div className="group/photo relative w-fit">
           <Portrait />
@@ -140,6 +140,7 @@ export default function Home() {
           count={caseStudies.length}
           head={
             <SectionHead
+              compact
               label="Selected work"
               aside={
                 <Link href="/portfolio" className="link-button">
@@ -156,8 +157,7 @@ export default function Home() {
       </section>
 
       {/* Experience: company and dates on the left, what came of it on the right. */}
-      <section id="experience" className="scroll-mt-14 pt-16 sm:pt-24">
-        <div className="dot-rule" />
+      <section id="experience" className="scroll-mt-14 pt-8 sm:pt-12">
         <SectionHead label="Experience" />
         <ul className="mt-6 lg:mt-0">
           {experience.map((job) => (
@@ -207,7 +207,6 @@ export default function Home() {
 
       {/* Recommendations */}
       <section id="recommendations" className="scroll-mt-14 pt-16 sm:pt-24">
-        <div className="dot-rule" />
         <SectionHead label="Recommendations" />
         <div className="lg:grid lg:grid-cols-12 lg:gap-6">
           <ul className="grid gap-x-10 gap-y-14 pt-6 sm:grid-cols-2 lg:col-span-9 lg:col-start-4 lg:pt-0">
@@ -237,7 +236,6 @@ export default function Home() {
 
       {/* Design shots */}
       <section id="shots" className="scroll-mt-14 pt-16 pb-8 sm:pt-24">
-        <div className="dot-rule" />
         <SectionHead
           label="Design shots"
           aside={
@@ -273,9 +271,10 @@ function Available() {
 }
 
 // A section's small label on the left, with an optional note or link on the right.
-function SectionHead({ label, aside }: { label: string; aside?: ReactNode }) {
+// `compact` sits it closer to what's above (the case studies, right under the intro).
+function SectionHead({ label, aside, compact = false }: { label: string; aside?: ReactNode; compact?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-6 pt-8 pb-2 lg:pb-8">
+    <div className={`flex items-baseline justify-between gap-6 pb-2 lg:pb-8 ${compact ? "pt-2" : "pt-8"}`}>
       <h2 className="text-[14px] font-semibold">{label}</h2>
       {aside && <div className="text-[14px] text-muted">{aside}</div>}
     </div>
