@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import type { CaseStudy, StoryBlock, StoryImage } from "@/content/case-studies";
+import { chapters, type CaseStudy, type StoryBlock, type StoryImage } from "@/content/case-studies";
 import { Carousel } from "./carousel";
+import { ChapterNav } from "./chapter-nav";
 import { CountUp } from "./count-up";
 import { Flow } from "./flow";
 import { Merge } from "./merge";
@@ -24,21 +25,99 @@ export function Story({ study }: { study: CaseStudy }) {
   } as CSSProperties;
 
   // A line above every named section, so each part is clearly its own (the
-  // dark results panel is set apart already).
+  // dark results panel is set apart already, and a chapter header has its own).
   const divided = (block: StoryBlock) => "label" in block && block.type !== "results";
+
+  // The hero and intro first, then each chapter in turn, every block keeping
+  // its place within its chapter.
+  const blocks = (study.story ?? []).map((block, i) => ({ block, i, chapter: chapterOf(block) }));
+  blocks.sort((a, b) => a.chapter - b.chapter || a.i - b.i);
+  const present = chapters
+    .map((chapter, n) => ({ ...chapter, number: n + 1 }))
+    .filter((chapter) => blocks.some((entry) => entry.chapter === chapter.number));
 
   return (
     <div style={colours}>
-      {study.story?.map((block, i) => (
-        <Fragment key={i}>
-          {i > 0 && divided(block) && <hr className="border-line" />}
-          <Block block={block} study={study} />
-        </Fragment>
-      ))}
+      <ChapterNav client={study.client} chapters={present.map(({ key, short, number }) => ({ key, short, number }))} />
+      {blocks.map(({ block, i, chapter }, at) => {
+        const opens = chapter > 0 && blocks[at - 1]?.chapter !== chapter;
+        const info = chapters[chapter - 1];
+        return (
+          <Fragment key={i}>
+            {opens && <ChapterHeader id={`chapter-${info.key}`} number={chapter} title={info.title} />}
+            {at > 0 && !opens && divided(block) && <hr className="border-line" />}
+            <Block block={block} study={study} />
+          </Fragment>
+        );
+      })}
       {study.disclaimer && (
         <p className="mx-auto max-w-2xl pb-12 text-center text-[10px] leading-relaxed text-black/30">{study.disclaimer}</p>
       )}
     </div>
+  );
+}
+
+// Which chapter a block falls in, unless it says so itself (0: before the
+// chapters, like the hero and the title).
+function chapterOf(block: StoryBlock): number {
+  if (block.chapter) return block.chapter;
+  switch (block.type) {
+    case "hero":
+    case "intro":
+      return 0;
+    case "overview":
+      return 1;
+    case "personas":
+    case "flow":
+      return 2;
+    case "statement":
+    case "role":
+      return 3;
+    case "findings":
+    case "carousel":
+      return 4;
+    case "results":
+    case "measurement":
+      return 6;
+    case "quote":
+      return 7;
+    case "text":
+      return /learned/i.test(block.label) ? 7 : 4;
+    default:
+      return 5;
+  }
+}
+
+// The start of a chapter: a heavy rule, its number and its name.
+function ChapterHeader({ id, number, title }: { id: string; number: number; title: string }) {
+  return (
+    <div id={id} className="scroll-mt-14 pt-20 sm:pt-28">
+      <div className="flex flex-col gap-2 border-t-2 border-foreground pt-5 sm:flex-row sm:items-baseline sm:gap-6">
+        <p className="text-[14px] font-semibold text-[var(--accent)] tabular-nums">
+          {String(number).padStart(2, "0")} / {String(chapters.length).padStart(2, "0")}
+        </p>
+        <h2 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] sm:text-[40px]">{title}</h2>
+      </div>
+    </div>
+  );
+}
+
+// A fact sheet: each row a bold name and what it means (the overview, the
+// handoff specs and what was measured all use it).
+function FactSheet({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <dl className="mt-14 border-t border-line">
+      {items.map((item) => (
+        <div
+          key={item.title}
+          data-reveal
+          className="rise grid gap-2 border-b border-line py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-10 sm:py-7"
+        >
+          <dt className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{item.title}</dt>
+          <dd className="text-[17px] leading-relaxed text-neutral-600 sm:pt-0.5">{item.text}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -47,7 +126,60 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
     case "hero":
       return <ZoomHero line={block.line} logo={block.logo} word={block.word} through={block.through} />;
     case "intro":
-      return <Intro study={study} role={block.role} team={block.team} />;
+      return <Intro study={study} />;
+    case "overview":
+    case "measurement":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <FactSheet items={block.items} />
+        </section>
+      );
+    case "personas":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <ul className={`mt-14 grid gap-px border border-line bg-line ${block.items.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+            {block.items.map((item) => (
+              <li key={item.name} data-reveal className="rise flex flex-col bg-background p-7 sm:p-10">
+                <h3 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">{item.name}</h3>
+                <p className="mt-3 text-[16px] leading-relaxed text-neutral-600">{item.who}</p>
+                <div className="mt-6 border-t border-line pt-5 sm:mt-auto">
+                  <SubLabel>End goal</SubLabel>
+                  <p className="mt-1.5 text-[16px] leading-relaxed font-bold">{item.goal}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    case "role":
+      return (
+        <section className="grid gap-10 py-24 sm:py-32 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <Label>My role</Label>
+            <p className="mt-5 text-[13px] text-muted">
+              {study.role} · {study.team}
+            </p>
+            <SubLabel className="mt-6">What I owned</SubLabel>
+            <div className="mt-2 space-y-4 text-[17px] leading-relaxed text-neutral-600">
+              {block.role.map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+          {block.team && (
+            <div className="lg:pt-[4.25rem]">
+              <SubLabel>With the wider team</SubLabel>
+              <div className="mt-2 space-y-4 text-[17px] leading-relaxed text-neutral-600">
+                {block.team.map((paragraph, i) => (
+                  <p key={i}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      );
     case "flow":
       return (
         <Flow
@@ -201,18 +333,7 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
       return (
         <section className="py-24 sm:py-32">
           <Heading label={block.label} heading={block.heading} text={block.text} />
-          <dl className="mt-14 border-t border-line">
-            {block.items.map((item) => (
-              <div
-                key={item.title}
-                data-reveal
-                className="rise grid gap-2 border-b border-line py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-10 sm:py-7"
-              >
-                <dt className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">{item.title}</dt>
-                <dd className="text-[17px] leading-relaxed text-neutral-600 sm:pt-0.5">{item.text}</dd>
-              </div>
-            ))}
-          </dl>
+          <FactSheet items={block.items} />
           {block.image && (
             <div data-reveal className="rise mt-10 bg-[var(--tint)] p-[3%]">
               <Image
@@ -236,9 +357,12 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
           <Label dark>{block.label}</Label>
           <div className={`mt-10 grid gap-x-10 gap-y-12 ${block.numbers.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {block.numbers.map((number) => (
-              <div key={number.label} className="flex flex-col-reverse justify-end border-t border-white/15 pt-6">
+              // Each column is a container so a wide value like "~80%" shrinks to
+              // fit its column (it's about 2.8× as wide as its font size) instead
+              // of running into the next one.
+              <div key={number.label} className="@container flex flex-col-reverse justify-end border-t border-white/15 pt-6">
                 <p className="mt-3 text-[15px] text-white/70">{number.label}</p>
-                <p className="text-7xl font-bold tracking-[-0.05em] text-[var(--highlight)] sm:text-8xl xl:text-9xl">
+                <p className="text-[min(4.5rem,33cqi)] leading-none font-bold tracking-[-0.05em] whitespace-nowrap text-[var(--highlight)] sm:text-[min(6rem,33cqi)] xl:text-[min(8rem,33cqi)]">
                   <CountUp value={number.value} />
                 </p>
               </div>
@@ -346,7 +470,8 @@ function Sticker({ src, tilt, className }: { src: string; tilt: number; classNam
   );
 }
 
-function Intro({ study, role, team }: { study: CaseStudy; role: string[]; team?: string[] }) {
+// The title, the summary and the project facts, before the chapters start.
+function Intro({ study }: { study: CaseStudy }) {
   const facts = [
     { label: "Role", value: study.role },
     { label: "Timeline", value: study.timeline },
@@ -354,36 +479,14 @@ function Intro({ study, role, team }: { study: CaseStudy; role: string[]; team?:
     { label: "Platform", value: study.platform },
   ];
   return (
-    <section className="pt-16 pb-24 sm:pt-24 sm:pb-32">
+    <section className="pt-16 pb-8 sm:pt-24">
       <p className="text-[13px] text-muted">
         <span className="font-medium text-foreground">{study.client}</span> · {study.category} · {study.year}
       </p>
       <h1 className="mt-6 max-w-6xl text-5xl leading-[0.98] font-bold tracking-[-0.045em] text-balance sm:text-7xl xl:text-8xl">
         {study.title}
       </h1>
-      <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-2 lg:gap-16">
-        <p className="text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{study.summary}</p>
-        <div>
-          <Label>My role</Label>
-          {/* With `team`, what I owned and what the wider team did are set apart. */}
-          {team && <SubLabel className="mt-6">What I owned</SubLabel>}
-          <div className={`space-y-4 text-[16px] leading-relaxed text-neutral-600 ${team ? "mt-2" : "mt-5"}`}>
-            {role.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
-          </div>
-          {team && (
-            <>
-              <SubLabel className="mt-6 border-t border-line pt-6">With the wider team</SubLabel>
-              <div className="mt-2 space-y-4 text-[16px] leading-relaxed text-neutral-600">
-                {team.map((paragraph, i) => (
-                  <p key={i}>{paragraph}</p>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+      <p className="mt-12 max-w-3xl text-xl leading-relaxed sm:text-2xl sm:leading-relaxed lg:mt-16">{study.summary}</p>
       <dl className="mt-14 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
         {facts.map((fact) => (
           <div key={fact.label}>

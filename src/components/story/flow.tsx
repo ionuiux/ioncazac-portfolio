@@ -63,7 +63,7 @@ export function Flow({
 
   return (
     <section ref={section} style={{ height: `${steps.length * 60 + 100}svh` }}>
-      <div className="sticky top-0 flex h-svh flex-col justify-center gap-5 py-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
+      <div className="sticky top-0 flex h-svh flex-col justify-center gap-5 pt-16 pb-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
         <div>
           <Label>{label}</Label>
           <h2 className="mt-4 text-4xl leading-[1.02] font-bold tracking-[-0.045em] text-balance sm:text-6xl xl:text-7xl">

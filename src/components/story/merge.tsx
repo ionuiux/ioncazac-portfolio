@@ -64,7 +64,7 @@ export function Merge({
 
   return (
     <section ref={section} className={reduced ? "py-24" : "h-[300svh]"}>
-      <div className={`flex flex-col justify-center ${reduced ? "" : "sticky top-0 h-svh overflow-hidden py-6"}`}>
+      <div className={`flex flex-col justify-center ${reduced ? "" : "sticky top-0 h-svh overflow-hidden pt-16 pb-6"}`}>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-16">
           <div>
             <Label>{label}</Label>

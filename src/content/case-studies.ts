@@ -57,10 +57,26 @@ export type StoryImage = {
   position?: string;
 };
 
+// The case study's seven chapters, in the order a walk-through follows; the
+// page shows them as numbered headers and a sticky navigation with progress.
+export const chapters = [
+  { key: "overview", short: "Overview", title: "Company and product overview" },
+  { key: "users", short: "Users", title: "User personas and flows" },
+  { key: "problem", short: "Problem", title: "Problem definition" },
+  { key: "discovery", short: "Discovery", title: "Process and discovery" },
+  { key: "solution", short: "Solution", title: "Solution and implementation" },
+  { key: "metrics", short: "Metrics", title: "Measurement and metrics" },
+  { key: "learnings", short: "Learnings", title: "Learnings and key takeaways" },
+] as const;
+export type Chapter = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
 // The bold, scroll-animated case study layout (src/components/story/). A case
 // study with a `story` uses it instead of the `sections` layout. Text wrapped
-// in *stars* is shown in the accent colour.
-export type StoryBlock =
+// in *stars* is shown in the accent colour. Blocks are shown chapter by chapter
+// (see `chapterOf` in story.tsx for which chapter each kind of block falls in);
+// a block's own `chapter` overrides that, and within a chapter they keep their
+// order here.
+export type StoryBlock = (
   // A giant logo (or word) that the page zooms into, through a hole in it:
   // `hole` is a point inside the hole, in the logo's own units (its viewBox), or
   // for a word, `through` is the place of the letter to fly through.
@@ -80,9 +96,19 @@ export type StoryBlock =
       word?: string;
       through?: number;
     }
-  // The title, summary, role and project facts. `role` is what I owned;
-  // `team`, if given, what the wider team did, shown apart from it.
-  | { type: "intro"; role: string[]; team?: string[] }
+  // The title, summary and project facts.
+  | { type: "intro" }
+  // What the company does, what it solves, its market, product, business model
+  // and industry, as a fact sheet (chapter 1).
+  | { type: "overview"; label: string; heading: string; text: string; items: { title: string; text: string }[] }
+  // The people the product is for and what each one wants; `text` names the key
+  // flows and the end goal (chapter 2).
+  | { type: "personas"; label: string; heading: string; text: string; items: { name: string; who: string; goal: string }[] }
+  // My role: `role` is what I owned; `team`, if given, what the wider team did
+  // (chapter 3, with the problem).
+  | { type: "role"; role: string[]; team?: string[] }
+  // What was tracked and how success was measured, as a fact sheet (chapter 6).
+  | { type: "measurement"; label: string; heading: string; text: string; items: { title: string; text: string }[] }
   // A flow shown step by step in one pinned browser window (or phone), with a
   // timer counting to `seconds`; without it, a step count ("02 / 03").
   // `sticker` sits by the heading; `done` pops onto the window at the last step.
@@ -142,7 +168,8 @@ export type StoryBlock =
   // `image` is a big photo beside the quote; `photo` a small round one by the name.
   | { type: "quote"; quote: string; name: string; role: string; photo?: string; image?: StoryImage; link?: string; placeholder?: boolean }
   | { type: "gallery"; label: string; heading: string; images: StoryImage[]; columns?: 2 | 3 }
-  | { type: "text"; label: string; heading: string; body: string[] };
+  | { type: "text"; label: string; heading: string; body: string[] }
+) & { chapter?: Chapter };
 
 export type CaseStudy = {
   slug: string;
@@ -219,20 +246,35 @@ export const caseStudies: CaseStudy[] = [
         },
         line: "One customer portal for One Flovi company",
       },
+      { type: "intro" },
       {
-        type: "intro",
-        role: [
-          "I led the design of the customer portal and made AI part of how we worked, from research to release. I used it to analyse usage data and metrics, run and summarise customer interviews, build prototypes in code and test them.",
-          "Besides designing the process itself, with user research, interviews, testing and design reviews, I audited the old portals, defined one structure for all markets and designed the main flows.",
-          "I also delivered the design system as a code repository, built on shadcn, that the engineers build from, and merged design decisions into production myself.",
+        type: "overview",
+        label: "Company and product",
+        heading: "Flovi moves cars *for rental and fleet companies.*",
+        text: "A driver picks up a car in one place and delivers it to another. Customers book and track these transfers in the Flovi portal, the product this case study is about.",
+        items: [
+          { title: "What it solves", text: "Getting cars between offices, airports and customers, without the customer's own staff driving them." },
+          { title: "Company", text: "Up to 200 people across several markets, aiming to be the leading vehicle and fleet relocation solution in Europe." },
+          { title: "Market", text: "Rental, fleet and service companies in Finland, Sweden, Spain and Poland, each with its own version of the portal before this project." },
+          { title: "Product", text: "A customer portal on the web to book, follow and pay for transfers, and a driver app for the people moving the cars." },
+          { title: "Business model", text: "B2B: business customers book transfers, and their finance teams pay per billing cycle." },
+          { title: "Industry", text: "Mobility and B2B SaaS." },
         ],
-        team: [
-          "I set the priorities together with the product owner. Engineering built the portal from the design system, and the teams in all four markets brought their customers, local rules and feedback into every round.",
+      },
+      {
+        type: "personas",
+        label: "Who it's for",
+        heading: "Three people, *one portal.*",
+        text: "The key flow is booking a transfer and following it to delivery. The end goal: the car is where it's needed, on time, with no surprise on the invoice.",
+        items: [
+          { name: "The booker", who: "Staff at a rental or fleet company who book transfers all the time, often the same routes and offices.", goal: "Book in seconds, without typing what Flovi already knows." },
+          { name: "The fleet manager", who: "Responsible for the cars moving between their offices.", goal: "See at a glance how many cars are moving, where they are and what it will cost." },
+          { name: "The finance team", who: "Pays Flovi at the end of every billing cycle.", goal: "See the total grow during the cycle, so they can plan for it." },
         ],
       },
       {
         type: "flow",
-        label: "What shipped",
+        label: "Key flow",
         heading: "Book a transfer in *20 seconds.*",
         seconds: 20,
         sticker: "/work/flovi/signs/lets-go.svg",
@@ -267,6 +309,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         type: "photos",
+        chapter: 1,
         heading: "Flovi moves cars.",
         accent: "Customers book every move in one portal.",
         sticker: "/work/flovi/signs/ride-along.svg",
@@ -284,6 +327,27 @@ export const caseStudies: CaseStudy[] = [
           "I put all four portals side by side and mapped every step of booking. Then I used AI to read the usage data, support questions and interview notes from every market.",
         mattered:
           "Booking a transfer, the thing customers do most, took too long. Customers called to ask where their car was, and finance teams only saw their costs when the invoice arrived.",
+      },
+      {
+        type: "text",
+        chapter: 3,
+        label: "The brief",
+        heading: "One portal, *built to scale.*",
+        body: [
+          "We owned the initiative to unify the customer portal across all of Flovi's markets.",
+          "That meant delivering a scalable, AI-centric design system with its own repository, used by every developer across platforms. It let each country scale the product on its own while staying on the shared design system.",
+        ],
+      },
+      {
+        type: "role",
+        role: [
+          "I led the design of the customer portal and made AI part of how we worked, from research to release. I used it to analyse usage data and metrics, run and summarise customer interviews, build prototypes in code and test them.",
+          "Besides designing the process itself, with user research, interviews, testing and design reviews, I audited the old portals, defined one structure for all markets and designed the main flows.",
+          "I also delivered the design system as a code repository, built on shadcn, that the engineers build from, and merged design decisions into production myself.",
+        ],
+        team: [
+          "I set the priorities together with the product owner. Engineering built the portal from the design system, and the teams in all four markets brought their customers, local rules and feedback into every round.",
+        ],
       },
       {
         type: "merge",
@@ -323,6 +387,20 @@ export const caseStudies: CaseStudy[] = [
             text: "Usage data and interviews showed that finance teams only looked at costs when the invoice arrived. They wanted to see the total grow during the cycle so they could plan for it.",
             change: "The current billing cycle, with an estimated total, is always one click away.",
           },
+        ],
+      },
+      {
+        type: "specs",
+        chapter: 4,
+        label: "Research timeline",
+        heading: "Customers in the loop, *before, during and after.*",
+        text: "I interviewed existing customers across the whole timeline: six months before implementation, during it, and six months after. Talking to them all the way through showed how their needs and sentiment changed over time.",
+        items: [
+          { title: "Six months before", text: "Interviews with existing customers about how they booked, tracked and paid for transfers, and what got in their way." },
+          { title: "During implementation", text: "Interviews and usability tests in the same sessions, on working prototypes of each flow." },
+          { title: "Six months after", text: "Interviews again, to see how needs and sentiment had changed with the new portal." },
+          { title: "After every release", text: "Session-by-session user data, to find bottlenecks, unhappy paths, drop-off points and steps where people spent too long." },
+          { title: "Tools", text: "Hotjar and Mixpanel for tracking and analytics, with a specific focus on P5 and P10 users." },
         ],
       },
       {
@@ -449,6 +527,19 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "measurement",
+        label: "What we tracked",
+        heading: "One set of numbers *for every market.*",
+        text: "All four markets were measured the same way. In tests, AI compared how long each step took across sessions; after launch, Hotjar and Mixpanel tracked the same numbers, and I read them every week to decide what to fix next.",
+        items: [
+          { title: "Time to book", text: "From opening the form to a confirmed booking: about 20 seconds after launch, 20% faster than before." },
+          { title: "Completed bookings", text: "Bookings that were started and finished, in every market." },
+          { title: "“Where is my car?” questions", text: "The biggest group of support questions before the live map." },
+          { title: "Cost checks", text: "How often finance teams looked at their costs during a billing cycle." },
+          { title: "Customers", text: "Up 30% with the redesign and the move to one portal." },
+        ],
+      },
+      {
         // From Laura's LinkedIn recommendation (6 Nov 2026), word for word.
         type: "quote",
         quote:
@@ -505,14 +596,29 @@ export const caseStudies: CaseStudy[] = [
         },
         line: "Making smart mouthguard data useful for athletes",
       },
+      { type: "intro" },
       {
-        type: "intro",
-        role: [
-          "I joined ORB as its first UX designer and designed the whole app: research and testing with athletes, flows and wireframes, prototypes, the visual design and the design system.",
-          "I worked closely with the founders, developers and data scientists, so every screen matched what the hardware and algorithms could actually do. When they changed, I could adjust quickly.",
+        type: "overview",
+        label: "Company and product",
+        heading: "ORB makes a *smart mouthguard* for contact sports.",
+        text: "ORB Sport is made from an impression of the athlete's teeth. Besides protecting the teeth, it records heart rate, movement and impacts: more than 20 metrics in every session.",
+        items: [
+          { title: "What it solves", text: "Shows athletes and coaches how hard a session was, how the athlete moved and every hit they took." },
+          { title: "Company", text: "Around 50 people, building the mouthguard's hardware while the app was designed." },
+          { title: "Market", text: "Players and athletes who track their performance and health data over time." },
+          { title: "Product", text: "The mouthguard and its mobile app: from the impression kit and pairing to live sessions, reports and history." },
+          { title: "Business model", text: "B2C: sold to individual athletes only." },
+          { title: "Industry", text: "Wearables, health tech and sport." },
         ],
-        team: [
-          "The founders set the product direction, engineering built the device and the app, and the data scientists built the algorithms behind the metrics. My job was to make every screen match what they could deliver.",
+      },
+      {
+        type: "personas",
+        label: "Who it's for",
+        heading: "Two people, *one session.*",
+        text: "The key flow runs from the impression kit to pairing, a live session and the session report. The end goal: an athlete who understands every session.",
+        items: [
+          { name: "The athlete", who: "Plays a contact sport and wears the mouthguard in training and in matches.", goal: "Know how hard they worked, how they moved and whether they took a hit, without reading sensor charts." },
+          { name: "The coach", who: "Reviews the athlete's sessions.", goal: "See every number with its context: the sport, the type of session and the athlete's history." },
         ],
       },
       {
@@ -540,6 +646,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         type: "photos",
+        chapter: 1,
         heading: "ORB makes a smart mouthguard.",
         accent: "The app turns what it records into answers.",
         images: [
@@ -554,6 +661,16 @@ export const caseStudies: CaseStudy[] = [
           "There was nothing quite like it to learn from, so I learned from people and the device: interviews and tests with athletes, talks with coaches, and real session data with the engineers and data scientists.",
         mattered:
           "Athletes wanted to know how hard they worked, how they moved and whether they took a hit, not read sensor charts. And the app had to keep working when the signal or battery dropped mid-game.",
+      },
+      {
+        type: "role",
+        role: [
+          "I joined ORB as its first UX designer and designed the whole app: research and testing with athletes, flows and wireframes, prototypes, the visual design and the design system.",
+          "I worked closely with the founders, developers and data scientists, so every screen matched what the hardware and algorithms could actually do. When they changed, I could adjust quickly.",
+        ],
+        team: [
+          "The founders set the product direction, engineering built the device and the app, and the data scientists built the algorithms behind the metrics. My job was to make every screen match what they could deliver.",
+        ],
       },
       {
         type: "findings",
@@ -581,6 +698,20 @@ export const caseStudies: CaseStudy[] = [
             text: "Every mouthguard is made from an impression, so the first experience is waiting for it to arrive. People wanted to know what happens next.",
             change: "Four Next Steps cards explain what happens, from sending the impression to the first session.",
           },
+        ],
+      },
+      {
+        type: "specs",
+        chapter: 4,
+        label: "Research and tools",
+        heading: "Athletes in the loop, *again and again.*",
+        text: "I ran interviews and usability tests with athletes throughout the project to understand their pain points, researched the market for product-market fit, and ran surveys and product demos to learn which metrics athletes cared about most.",
+        items: [
+          { title: "Interviews", text: "25 interviews with real athletes about their training, matches and pain points." },
+          { title: "Usability tests", text: "Tests of the main flows with athletes, across about 50 iterations." },
+          { title: "Surveys and demos", text: "Surveys and product demos with our target audience, to find the metrics they looked for most." },
+          { title: "Market research", text: "What existed around the mouthguard, to find ORB's market fit." },
+          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
         ],
       },
       {
@@ -711,11 +842,11 @@ export const caseStudies: CaseStudy[] = [
         type: "results",
         label: "Outcomes",
         numbers: [
-          { value: "20+", label: "Metrics recorded in every session" },
-          { value: "3", label: "Clear views per session" },
-          { value: "1st", label: "UX designer at ORB" },
+          { value: "~80%", label: "Registration completion for early users" },
+          { value: "25", label: "Interviews with real athletes" },
+          { value: "~50", label: "Iterations on the main flows" },
         ],
-        text: "Athletes go from impression kit to their first session, record reliably even in tough conditions, and review more than 20 metrics in three clear views. The app gave ORB a solid, consistent base to build on while the hardware was still changing.",
+        text: "We tracked registration completion in Mixpanel, and it reached about 80% for early users. Athletes go from impression kit to their first session, record reliably even in tough conditions, and review more than 20 metrics in three clear views.",
       },
       {
         type: "quote",
@@ -771,13 +902,30 @@ export const caseStudies: CaseStudy[] = [
         },
         line: "Designing the first all-in-one trading simulation app",
       },
+      { type: "intro" },
       {
-        type: "intro",
-        role: [
-          "I was the Senior Product Designer on Profit.com for two years and owned the whole experience: market research and positioning, information architecture, user flows and wireframes, UI and prototypes, usability testing, and the design system the engineers built from.",
+        type: "overview",
+        label: "Company and product",
+        heading: "Profit.com puts *markets, news, community and trading games* in one app.",
+        text: "Real market data and news, a community of traders, and Arena, where people trade with virtual money, compete and win real prizes.",
+        items: [
+          { title: "What it solves", text: "Learning to trade without risking real money, and without jumping between apps for data, news and discussion." },
+          { title: "Company", text: "A mid-size fintech company, up to 200 people at its peak." },
+          { title: "Market", text: "Everyone from early beginners to professional traders, next to brokers, market data and news apps, trading communities and simulators." },
+          { title: "Product", text: "An all-in-one platform for stocks, ETFs, bonds, crypto and mutual funds: economic calendars, screeners, watchlists, interactive charts, widgets, risk-free simulated trading and educational market research, on iOS and the web." },
+          { title: "Business model", text: "B2C: free to play, with Rookie, Pro and Guru plans for premium content like the Weekly Brief." },
+          { title: "Industry", text: "Fintech and finance." },
         ],
-        team: [
-          "I presented the research and design direction to the leadership team, and worked every day with product owners, iOS and web engineers, and marketing. The engineers built the app from the design system I owned.",
+      },
+      {
+        type: "personas",
+        label: "Who it's for",
+        heading: "Three kinds of trader, *one app.*",
+        text: "The key flow runs from Discover to a ticker and into a tournament in Arena. The end goal: a trader who learns on real markets and comes back every day.",
+        items: [
+          { name: "The curious beginner", who: "Wants to learn to trade.", goal: "Learn on real markets without risking real money." },
+          { name: "The competitive player", who: "Loves rankings and prizes.", goal: "A reason to come back every day: tournaments, battles and real prizes." },
+          { name: "The active trader", who: "Trades every day.", goal: "Pro charts and fast data, one tap away." },
         ],
       },
       {
@@ -810,6 +958,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         type: "photos",
+        chapter: 1,
         heading: "Real markets, virtual money.",
         accent: "Real prizes.",
         images: [
@@ -824,6 +973,15 @@ export const caseStudies: CaseStudy[] = [
           "Market research across brokers, market data and news apps, trading communities and simulators, then surveys and card sorting to build personas and shape the navigation.",
         mattered:
           "Beginners were afraid of losing real money, paper trading got boring after a week, and people jumped between apps to follow markets, news and the talk around them.",
+      },
+      {
+        type: "role",
+        role: [
+          "I was the Senior Product Designer on Profit.com for two years and owned the whole experience: market research and positioning, information architecture, user flows and wireframes, UI and prototypes, usability testing, and the design system the engineers built from.",
+        ],
+        team: [
+          "I presented the research and design direction to the leadership team, and worked every day with product owners, iOS and web engineers, and marketing. The engineers built the app from the design system I owned.",
+        ],
       },
       {
         type: "findings",
@@ -851,6 +1009,19 @@ export const caseStudies: CaseStudy[] = [
             text: "People talked about markets in other apps and shared screenshots of tickers. The conversation belonged next to the data.",
             change: "Chat inside the app, with live ticker cards and bull or bear reactions to the news.",
           },
+        ],
+      },
+      {
+        type: "specs",
+        chapter: 4,
+        label: "Research and tools",
+        heading: "Finding the fit *for an all-in-one app.*",
+        text: "The market fit was an all-in-one product for fintech. To shape it, I ran interviews and presentations with stakeholders, and turned what we heard into pain points and improvements.",
+        items: [
+          { title: "Interviews", text: "With traders and with stakeholders, to find the pain points in how people learn and trade." },
+          { title: "Stakeholder presentations", text: "Research and design direction presented to the leadership team, to agree on the improvements." },
+          { title: "Market fit", text: "One product for markets, news, community and trading games, where others did one of them." },
+          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
         ],
       },
       {
@@ -987,11 +1158,21 @@ export const caseStudies: CaseStudy[] = [
         type: "results",
         label: "Outcomes",
         numbers: [
-          { value: "$30k", label: "Top monthly prize in Arena, the trading game" },
-          { value: "4", label: "Markets in one app: stocks, crypto, indices and forex" },
-          { value: "2", label: "Platforms on one design system: iOS and web" },
+          { value: "5M", label: "Unique users at the peak" },
+          { value: "$18M", label: "Raised in investment" },
+          { value: "4.8", label: "App Store rating, out of 5" },
+          { value: "95%", label: "User satisfaction in our internal surveys" },
         ],
-        text: "Profit.com launched as a native iOS app that brings market data, news, community and trading games together. Beginners practise on real markets without risking money, and competitive players have a reason to come back every day.",
+        text: "Profit.com grew to around 5 million unique users at its peak, kept a 4.8 rating on the App Store and raised $18\u00a0million in investment. We tracked success in Mixpanel, and internal surveys put user satisfaction at about 95%.",
+      },
+      {
+        // From Vadim's LinkedIn recommendation, word for word.
+        type: "quote",
+        quote: "Any web, including responsive version, and mobile, specifically iOS apps are *treated like a piece of art* by Ion.",
+        name: "Vadim Armăsaru",
+        role: "Project Manager at Profit.com",
+        photo: "/people/vadim-armasaru.jpg",
+        link: "https://www.linkedin.com/in/ion-cazac/details/recommendations/",
       },
       {
         type: "text",
@@ -999,7 +1180,8 @@ export const caseStudies: CaseStudy[] = [
         heading: "Simple first, *depth on demand.*",
         body: [
           "Designing for beginners and experienced traders at once is mostly about layers. Keep the first screen simple and friendly, and only show the depth, like advanced charts, indicators and event data, when someone asks for it.",
-          "And a design system pays off early. It gave product and engineering a shared language, so new features like tournaments and the Weekly Brief were built on what already existed, not from scratch.",
+          "Telling B2B and B2C customers apart is a must. They use the same tools with completely different needs, so the business side needs its own space and its own way of communicating inside the same product.",
+          "And a game can be serious. People didn't use Arena only as a trading game: they used it as training, making real-life decisions risk-free before putting real money into the market. That made it a game changer for the trading community.",
         ],
       },
     ],
@@ -1034,18 +1216,35 @@ export const caseStudies: CaseStudy[] = [
         },
         line: "A design system that brought Digma into every IDE",
       },
+      { type: "intro" },
       {
-        type: "intro",
-        role: [
-          "As Senior Product Designer, I owned the design system: the audit, the structure, the foundations and components, the documentation, and rolling it out to the developers.",
-          "I also designed product features on top of it, including the AI agents experience that investigates incidents.",
+        type: "overview",
+        label: "Company and product",
+        heading: "Digma finds problems in code *before they reach production.*",
+        text: "A preemptive observability tool: it uses standard observability data to find performance and scaling problems, the kind tests miss, and shows them to developers in their IDE while they code.",
+        items: [
+          { title: "What it solves", text: "The root causes of potential code issues, the kind tests miss, found before they reach production." },
+          { title: "Company", text: "A small team, up to 20 people. Digma was later acquired by JetBrains." },
+          { title: "Market", text: "Developers and big tech companies." },
+          { title: "Product", text: "Continuous, pre-emptive observability that runs locally in the IDE: IDE plugins and a web app, and later AI agents that investigate incidents." },
+          { title: "Business model", text: "B2B: built for engineering teams." },
+          { title: "Industry", text: "Developer tools." },
         ],
-        team: [
-          "Product set the priorities, and engineers built most of the UI themselves, from the component library I made for them.",
+      },
+      {
+        type: "personas",
+        label: "Who it's for",
+        heading: "Who uses Digma, *and who builds it.*",
+        text: "The key flow, all inside the IDE with the Digma plugin: spot a potential bottleneck or slow query in the code, find its root cause and trace it with observability. The end goal: problems caught before they reach production.",
+        items: [
+          { name: "The developer", who: "Writes code all day in their IDE.", goal: "See performance issues next to the code that causes them, without leaving the editor." },
+          { name: "Digma's engineers", who: "Built most of Digma's UI themselves.", goal: "Build full screens from shared parts, without waiting for a new design." },
+          { name: "The incident team", who: "Handles incidents in production.", goal: "Follow the agents' investigation, chat with them and set the team's own rules." },
         ],
       },
       {
         type: "photos",
+        chapter: 1,
         heading: "Digma finds problems in code before release,",
         accent: "right where developers work.",
         images: [
@@ -1060,6 +1259,16 @@ export const caseStudies: CaseStudy[] = [
           "An audit of every screen in the IDE plugins and the web app, talks with the engineers who built the UI, and a close look at how developers used Digma inside their editors.",
         mattered:
           "Developers saw the same things look and work differently from one panel to the next, right next to their code. And every new feature started almost from zero.",
+      },
+      {
+        type: "role",
+        role: [
+          "As Senior Product Designer, I owned the design system: the audit, the structure, the foundations and components, the documentation, and rolling it out to the developers.",
+          "I also designed product features on top of it, including the AI agents experience that investigates incidents.",
+        ],
+        team: [
+          "Product set the priorities, and engineers built most of the UI themselves, from the component library I made for them.",
+        ],
       },
       {
         type: "findings",
@@ -1087,6 +1296,18 @@ export const caseStudies: CaseStudy[] = [
             text: "Most screens were built directly by engineers. They needed clear components, with every variant and state, that they could use without a designer.",
             change: "A component library with every variant and state, so engineers could build screens on their own.",
           },
+        ],
+      },
+      {
+        type: "specs",
+        chapter: 4,
+        label: "Research and tools",
+        heading: "Talking to customers, *at conferences and online.*",
+        text: "Next to the audit, I ran product demos and interviews with our customers, in person at conferences and remotely online.",
+        items: [
+          { title: "Product demos", text: "Showing Digma to customers and prospects, and watching where they got stuck." },
+          { title: "Interviews", text: "With developers using Digma, about how it fit into their work in the IDE." },
+          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
         ],
       },
       {
@@ -1172,6 +1393,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         type: "flow",
+        chapter: 5,
         label: "AI agents",
         heading: "From code issues *to AI agents.*",
         steps: [
@@ -1205,11 +1427,11 @@ export const caseStudies: CaseStudy[] = [
         type: "results",
         label: "Outcomes",
         numbers: [
-          { value: "1", label: "Design system for all IDE plugins and the web app" },
-          { value: "4", label: "Issue types in one shared issue card" },
-          { value: "5", label: "AI agents in the incident experience" },
+          { value: "~80%", label: "Enterprise adoption among the companies we pitched" },
+          { value: "<2", label: "Days from idea to shipped feature, with the design system" },
+          { value: "~10", label: "Support tickets a month, a sign of strong adoption" },
         ],
-        text: "Design and engineering worked from the same source. New UI was consistent from the first build, and the system carried Digma from code issues to AI agents. Digma was later acquired by JetBrains.",
+        text: "Digma was Product of the Day and Product of the Week on Product Hunt in its second launch. We tracked success in Mixpanel: around 80% of the enterprises we pitched adopted Digma, and support stayed at about 10 tickets a month. Digma was later acquired by JetBrains.",
       },
       {
         type: "quote",
@@ -1226,6 +1448,7 @@ export const caseStudies: CaseStudy[] = [
         heading: "Build it *with the engineers.*",
         body: [
           "A design system for developers only works if developers want to use it. Building it together with the engineers, in their tools and their language, mattered as much as the components.",
+          "And a scalable, stable design system brings more value in the end than quick vibe-coded solutions with no consistency or brand behind them. Over time it let us deliver more stable, faster and better solutions.",
         ],
       },
     ],
