@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { artworks } from "@/content/artworks";
-import { profile, testimonials } from "@/content/profile";
+import { apps, type App } from "./apps";
+import { Compose, ContactDetails } from "./compose";
+import { awards, profile, testimonials } from "@/content/profile";
 
 export type DesktopStudy = { slug: string; client: string; title: string; logo: string };
 
@@ -12,22 +14,26 @@ type Win =
   | { id: "shots" }
   | { id: "cv" }
   | { id: "notes" }
+  | { id: "contact" }
   | { id: `safari-${string}`; slug: string }
   | { id: `shot-${number}`; shot: number };
 
 // Where each kind of window opens on a laptop-sized desktop (left, top, width,
 // height, as % of the desktop). On phone-sized desktops every window fills it.
 const PLACES: Record<string, [number, number, number, number]> = {
-  cases: [5, 10, 56, 60],
-  shots: [63.5, 15, 25, 62],
+  cases: [3, 9, 50, 60],
+  shots: [53.5, 12, 23.5, 60],
   cv: [24, 6, 48, 90],
   notes: [10, 8, 74, 78],
+  contact: [16, 7, 62, 84],
   safari: [5, 5.5, 84, 90],
   shot: [14, 9, 64, 80],
 };
 const placeOf = (id: string) => PLACES[id.split("-")[0]];
 
 const CV = "/Ion-Cazac-CV.pdf";
+// Design shots that lie on the desktop as a pile of screenshots.
+const SCREENSHOTS = [2, 5, 0];
 
 // Ion's portfolio as a computer desktop: an original wallpaper, a menu bar, and
 // windows that open, close, come to the front and (on laptops) move by their
@@ -39,7 +45,7 @@ const CV = "/Ion-Cazac-CV.pdf";
 // the same desktop, but it can't be clicked or reached with the keyboard.
 // Layout follows the desktop's own width (container queries), so the small
 // copy on the laptop screen always looks like a laptop.
-export function Desktop({ studies, live }: { studies: DesktopStudy[]; live: boolean }) {
+export function Desktop({ studies, live, main = false }: { studies: DesktopStudy[]; live: boolean; main?: boolean }) {
   // Windows stay in the order they were opened (moving an iframe in the page
   // would reload it); `stack` says which is in front, last on top.
   const [windows, setWindows] = useState<Win[]>([{ id: "cases" }, { id: "shots" }]);
@@ -55,6 +61,29 @@ export function Desktop({ studies, live }: { studies: DesktopStudy[]; live: bool
     setStack((ids) => ids.filter((other) => other !== id));
   };
   const front = stack[stack.length - 1];
+
+  // "Contact" in the top bar (laptop view) scrolls here and then asks for the
+  // Contact window (see view-mode.tsx).
+  // `main`: the desktop that becomes usable (not the picture on the lid). It
+  // listens even before it's usable, so the window is ready when it is.
+  useEffect(() => {
+    if (!main) return;
+    const onContact = () => {
+      setWindows((list) => (list.some((w) => w.id === "contact") ? list : [...list, { id: "contact" }]));
+      setStack((ids) => [...ids.filter((id) => id !== "contact"), "contact"]);
+    };
+    window.addEventListener("ion:contact", onContact);
+    return () => window.removeEventListener("ion:contact", onContact);
+  }, [main]);
+
+  // A short message when someone tries a locked app.
+  const [locked, setLocked] = useState<string | null>(null);
+  const lockTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const tryLocked = (name: string) => {
+    setLocked(name);
+    clearTimeout(lockTimer.current);
+    lockTimer.current = setTimeout(() => setLocked(null), 3500);
+  };
 
   // Escape closes the window in front, while focus is on the desktop.
   const root = useRef<HTMLDivElement>(null);
@@ -82,6 +111,30 @@ export function Desktop({ studies, live }: { studies: DesktopStudy[]; live: bool
     >
       <MenuBar live={live} />
 
+      {/* Ion's apps, locked, in two columns beside the folders (laptops only). */}
+      <ul className="absolute top-12 right-[7.5rem] hidden grid-cols-2 gap-x-1 gap-y-3 @3xl:grid">
+        {apps.map((app) => (
+          <DesktopIcon key={app.name} label={app.name} onOpen={() => tryLocked(app.name)} icon={<AppIcon app={app} />} />
+        ))}
+      </ul>
+      <p
+        role="status"
+        aria-live="polite"
+        className={`absolute top-10 right-3 z-30 flex w-[min(320px,calc(100%-24px))] items-start gap-3 rounded-2xl bg-white/90 p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl transition duration-300 @3xl:top-11 ${
+          locked ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
+        }`}
+      >
+        {locked && (
+          <>
+            <LockGlyph className="mt-0.5 size-5 shrink-0 text-neutral-500" />
+            <span className="text-[12.5px] leading-snug">
+              <span className="block font-semibold">{locked} is locked</span>
+              Sorry, you can’t open it right now. Have a look at the case studies instead.
+            </span>
+          </>
+        )}
+      </p>
+
       {/* The desktop's own icons, down the right edge. */}
       <ul className="absolute top-10 right-2 flex flex-col items-center gap-3 @3xl:top-12 @3xl:right-4 @3xl:gap-5">
         <DesktopIcon label="Case studies" onOpen={() => open({ id: "cases" })} icon={<FolderIcon />} />
@@ -89,17 +142,61 @@ export function Desktop({ studies, live }: { studies: DesktopStudy[]; live: bool
         <DesktopIcon label="Ion-Cazac-CV.pdf" onOpen={() => open({ id: "cv" })} icon={<PdfIcon />} />
       </ul>
 
-      {/* Two sticky notes on the desktop, under the windows. */}
-      <div className="absolute bottom-3 left-3 flex items-end gap-3 @3xl:top-[73%] @3xl:bottom-auto @3xl:left-[5%] @3xl:gap-6">
-        <StickyNote tilt={-3} colour="bg-[#fde68a]">
+      {/* Sticky notes on the desktop, under the windows (phones: just two). */}
+      <div className="absolute bottom-3 left-3 flex items-end gap-3 @3xl:top-[73%] @3xl:bottom-auto @3xl:left-[3%] @3xl:gap-5">
+        <StickyNote tilt={-2} colour="bg-[#bfdbfe]" wide>
           <p className="font-semibold">Hello!</p>
           <p className="mt-1">Open a folder and look around. Every case study opens right here.</p>
           <p className="mt-2 text-right">Ion</p>
         </StickyNote>
-        <StickyNote tilt={2.5} colour="bg-[#fbcfe8]" onOpen={() => open({ id: "notes" })}>
+        <StickyNote tilt={2} colour="bg-[#fde68a]" wide>
+          <p className="font-semibold">Awards</p>
+          <ul className="mt-1 space-y-0.5">
+            {awards.map((award) => (
+              <li key={award.name}>
+                {award.name} <span className="text-neutral-600">· {award.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </StickyNote>
+        <StickyNote tilt={-1.5} colour="bg-[#fbcfe8]" onOpen={() => open({ id: "notes" })}>
           <p className="font-semibold">Recommendations</p>
           <p className="mt-1">{testimonials.length} people on working with me.</p>
           <p className="mt-2 font-medium underline decoration-black/30 underline-offset-2">Open in Notes →</p>
+        </StickyNote>
+      </div>
+
+      {/* A pile of screenshots, as on a real desktop (laptops only). */}
+      <div className="absolute top-[75%] left-[55%] hidden flex-col items-center @3xl:flex">
+        <div className="relative h-[92px] w-[150px]">
+          {SCREENSHOTS.map((shot, i) => (
+            <button
+              key={shot}
+              type="button"
+              onClick={() => open({ id: `shot-${shot}`, shot })}
+              aria-label={`Open ${artworks[shot].title}`}
+              style={{ rotate: `${[-8, 5, -2][i]}deg`, left: `${i * 22}px`, top: `${[10, 0, 14][i]}px` }}
+              className="absolute w-[104px] border-[3px] border-white bg-white shadow-[0_4px_12px_rgba(0,0,0,0.35)] transition outline-none hover:z-10 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              <Image src={artworks[shot].src} alt="" width={240} height={180} sizes="110px" className="aspect-[4/3] w-full object-cover" />
+            </button>
+          ))}
+        </div>
+        <span className="mt-2 rounded px-1 text-[11.5px] font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
+          Screenshots · {SCREENSHOTS.length}
+        </span>
+      </div>
+
+      {/* Contact, on a note at the other side of the screen. */}
+      <div className="absolute right-3 bottom-3 @3xl:right-[3%] @3xl:bottom-[5%]">
+        <StickyNote tilt={2.5} colour="bg-[#bbf7d0]">
+          <p className="font-semibold">Let’s work together</p>
+          <button type="button" onClick={() => open({ id: "contact" })} className="mt-1 block text-left font-medium underline decoration-black/30 underline-offset-2">
+            {profile.email}
+          </button>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="mt-1 block underline decoration-black/30 underline-offset-2">
+            LinkedIn ↗
+          </a>
         </StickyNote>
       </div>
 
@@ -190,6 +287,19 @@ export function Desktop({ studies, live }: { studies: DesktopStudy[]; live: bool
                 >
                   Open full PDF ↗
                 </a>
+              </div>
+            </Window>
+          );
+        if (win.id === "contact")
+          return (
+            <Window key={win.id} title="Contact" {...common}>
+              <div className="grid size-full overflow-y-auto overscroll-contain bg-white @3xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] @3xl:overflow-hidden">
+                <div className="border-b border-black/10 bg-[#f6f6f7] @3xl:overflow-y-auto @3xl:border-r @3xl:border-b-0">
+                  <ContactDetails />
+                </div>
+                <div className="min-h-[420px] @3xl:min-h-0">
+                  <Compose variant="mac" />
+                </div>
               </div>
             </Window>
           );
@@ -459,7 +569,19 @@ function PdfIcon() {
 }
 
 // A sticky note on the desktop. With `onOpen` the whole note is a button.
-function StickyNote({ tilt, colour, onOpen, children }: { tilt: number; colour: string; onOpen?: () => void; children: ReactNode }) {
+function StickyNote({
+  tilt,
+  colour,
+  onOpen,
+  wide = false,
+  children,
+}: {
+  tilt: number;
+  colour: string;
+  onOpen?: () => void;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   const body = (
     <span
       style={{ rotate: `${tilt}deg` }}
@@ -468,7 +590,7 @@ function StickyNote({ tilt, colour, onOpen, children }: { tilt: number; colour: 
       {children}
     </span>
   );
-  if (!onOpen) return <div>{body}</div>;
+  if (!onOpen) return <div className={wide ? "hidden @3xl:block" : ""}>{body}</div>;
   return (
     <button type="button" onClick={onOpen} className="block rounded-sm transition outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-white">
       {body}
@@ -525,5 +647,43 @@ function Notes() {
         </div>
       </article>
     </div>
+  );
+}
+
+// An app's icon: its mark on a rounded square, with a small lock.
+export function AppIcon({ app, size = "size-12 rounded-[13px] @3xl:size-[52px]" }: { app: App; size?: string }) {
+  return (
+    <span className="relative block">
+      <span
+        style={{ background: app.bg, color: app.fg }}
+        className={`flex items-center justify-center shadow-[0_2px_6px_rgba(0,0,0,0.3)] ring-1 ring-black/10 ${size}`}
+      >
+        {app.d ? (
+          <svg viewBox="0 0 24 24" className="size-[52%]" aria-hidden>
+            <path d={app.d} fill="currentColor" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 38 57" className="h-[56%]" aria-hidden>
+            <path d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19V19H9.5A9.5 9.5 0 0 1 0 9.5Z" fill="#f24e1e" />
+            <path d="M19 0H28.5A9.5 9.5 0 0 1 28.5 19H19Z" fill="#ff7262" />
+            <path d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19V38H9.5A9.5 9.5 0 0 1 0 28.5Z" fill="#a259ff" />
+            <circle cx="28.5" cy="28.5" r="9.5" fill="#1abcfe" />
+            <path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19V47.5A9.5 9.5 0 0 1 0 47.5Z" fill="#0acf83" />
+          </svg>
+        )}
+      </span>
+      <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.35)]">
+        <LockGlyph className="size-3 text-neutral-700" />
+      </span>
+    </span>
+  );
+}
+
+export function LockGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 12 14" className={className} aria-hidden>
+      <path d="M3.25 6V4.25a2.75 2.75 0 015.5 0V6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor" />
+    </svg>
   );
 }

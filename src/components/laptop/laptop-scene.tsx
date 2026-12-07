@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { clamp01, easeInOut, useScrollProgress } from "@/components/story/use-scroll-progress";
 import { Desktop, type DesktopStudy } from "./desktop";
+import { PhoneHome } from "./phone-home";
 import { ClaudeSticker, CodexSticker, FigmaSticker } from "./stickers";
 
 // The laptop under the homepage intro. Scrolling opens its lid (scrubbed: it
@@ -31,6 +32,15 @@ const OPENED = 0.45;
 const FILLED = 0.86;
 const LIVE = 0.94;
 
+// Phones get an iPhone instead (shown below 640px wide): it stands up from
+// lying tilted back, then grows until its screen fills the window.
+const PHONE_W = 390;
+const PHONE_H = 844;
+const PHONE_BEZEL = 12;
+const PHONE_SCREEN_W = PHONE_W - 2 * PHONE_BEZEL;
+const PHONE_SCREEN_H = PHONE_H - 2 * PHONE_BEZEL;
+const PHONE_CANVAS_H = (PHONE_W * PHONE_SCREEN_H) / PHONE_SCREEN_W;
+
 // Looking down at the closed laptop from 52° above, down to 14° when it's open.
 const TILT_CLOSED = 52;
 const TILT_OPEN = 14;
@@ -46,6 +56,7 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
   const base = useRef<HTMLDivElement>(null);
   const lid = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const phone = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const size = useRef({ w: 1, h: 1 });
   const last = useRef(0);
@@ -78,6 +89,13 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
     if (base.current) base.current.style.transform = `rotateX(${baseAngle}deg)`;
     if (lid.current) lid.current.style.transform = `rotateX(${lidAngle}deg) translateZ(-2px)`;
     if (base.current) base.current.style.opacity = String(1 - grow);
+
+    // The iPhone: stands up while the laptop would open, then grows the same way.
+    const phoneFit = Math.min((h * 0.8) / PHONE_H, (w * 0.78) / PHONE_W);
+    const phoneCover = Math.max(w / PHONE_SCREEN_W, h / PHONE_SCREEN_H) * 1.003;
+    const phoneScale = phoneFit + (phoneCover - phoneFit) * grow;
+    if (phone.current)
+      phone.current.style.transform = `scale(${phoneScale}) rotateX(${58 * (1 - open)}deg) rotateZ(${-9 * (1 - open)}deg) translateY(${120 * (1 - open)}px)`;
     if (screen.current) {
       screen.current.style.opacity = String(swap);
       screen.current.style.visibility = swap > 0 ? "visible" : "hidden";
@@ -111,15 +129,25 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
         <div aria-hidden className="absolute inset-0">
           <div
             ref={zoom}
-            className="absolute top-1/2 left-1/2 size-0 will-change-transform [perspective-origin:0_-250px] [perspective:3000px] [transform-style:preserve-3d]"
+            className="absolute top-1/2 left-1/2 hidden size-0 will-change-transform sm:block [perspective-origin:0_-250px] [perspective:3000px] [transform-style:preserve-3d]"
           >
             <Base ref={base} />
             <Lid ref={lid} studies={studies} />
           </div>
+          <div className="absolute top-1/2 left-1/2 size-0 [perspective:1800px] sm:hidden">
+            <div ref={phone} className="absolute will-change-transform [transform-style:preserve-3d]" style={{ width: PHONE_W, height: PHONE_H, left: -PHONE_W / 2, top: -PHONE_H / 2 }}>
+              <Phone studies={studies} />
+            </div>
+          </div>
         </div>
         {/* The desktop itself, over the grown screen, once it fills the window. */}
         <div ref={screen} className="pointer-events-auto invisible absolute inset-0 opacity-0">
-          <Desktop studies={studies} live={live} />
+          <div className="hidden size-full sm:block">
+            <Desktop studies={studies} live={live} main />
+          </div>
+          <div className="size-full sm:hidden">
+            <PhoneHome studies={studies} live={live} main />
+          </div>
         </div>
       </div>
     </section>
@@ -210,13 +238,30 @@ function Lid({ ref, studies }: { ref: React.Ref<HTMLDivElement>; studies: Deskto
   );
 }
 
+// The iPhone: a dark frame, the Dynamic Island, and the home screen inside.
+function Phone({ studies }: { studies: DesktopStudy[] }) {
+  return (
+    <div style={{ padding: PHONE_BEZEL }} className="size-full rounded-[64px] bg-[#1b1b1d] shadow-[inset_0_0_0_2px_#4a4b4f,0_30px_60px_-20px_rgba(17,17,50,0.45)]">
+      <div className="relative size-full overflow-hidden rounded-[52px] bg-[#2c2db5]">
+        <div style={{ width: PHONE_W, height: PHONE_CANVAS_H, transform: `scale(${PHONE_SCREEN_W / PHONE_W})` }} className="origin-top-left">
+          <PhoneHome studies={studies} live={false} />
+        </div>
+        <span className="absolute top-[11px] left-1/2 h-[32px] w-[112px] -translate-x-1/2 rounded-full bg-black" />
+      </div>
+    </div>
+  );
+}
+
 // For visitors who ask for less motion: the desktop in a frame, no laptop.
 function StillDesktop({ studies }: { studies: DesktopStudy[] }) {
   return (
     <section aria-label="Case studies and design shots" className="pt-6 pb-10">
       <span id="desktop" className="block scroll-mt-14" />
-      <div className="h-[min(85svh,900px)] min-h-[560px] overflow-hidden rounded-[18px] ring-1 ring-black/10">
-        <Desktop studies={studies} live />
+      <div className="hidden h-[min(85svh,900px)] min-h-[560px] overflow-hidden rounded-[18px] ring-1 ring-black/10 sm:block">
+        <Desktop studies={studies} live main />
+      </div>
+      <div className="mx-auto h-[85svh] max-w-[430px] overflow-hidden rounded-[40px] ring-8 ring-[#1b1b1d] sm:hidden">
+        <PhoneHome studies={studies} live main />
       </div>
     </section>
   );

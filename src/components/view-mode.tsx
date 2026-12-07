@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { useLenis } from "lenis/react";
 
 // The homepage has two views, switched from the top bar:
 //   - "laptop" (the default): the intro, then the laptop whose screen becomes
-//     a desktop. The page ends there, and Contact opens as a pop-up.
+//     a desktop (an iPhone on phones). The page ends there, and Contact
+//     opens as a window on it.
 //   - "list": the earlier long page, with everything one scroll away.
 // Both are in the page's HTML (so search engines and AI tools read all of it);
 // the other one is hidden.
@@ -16,9 +17,8 @@ const ModeContext = createContext<{ mode: Mode; setMode: (mode: Mode) => void; o
   openContact: () => {},
 });
 
-export function ViewModes({ contact, children }: { contact: ReactNode; children: ReactNode }) {
+export function ViewModes({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<Mode>("laptop");
-  const dialog = useRef<HTMLDialogElement>(null);
   const lenis = useLenis();
 
   const setMode = (next: Mode) => {
@@ -29,46 +29,29 @@ export function ViewModes({ contact, children }: { contact: ReactNode; children:
     window.scrollTo(0, 0);
   };
 
-  // The page shouldn't glide behind the pop-up.
-  useEffect(() => {
-    const node = dialog.current;
-    if (!node) return;
-    const onClose = () => lenis?.start();
-    node.addEventListener("close", onClose);
-    return () => node.removeEventListener("close", onClose);
-  }, [lenis]);
-
+  // Laptop view: Contact first scrolls to the end of the page, where the
+  // desktop (or the iPhone) fills the screen, then opens Contact there.
   const openContact = () => {
-    lenis?.stop();
-    dialog.current?.showModal();
+    const open = () => window.dispatchEvent(new Event("ion:contact"));
+    const atEnd = () => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 4;
+    if (atEnd()) return open();
+    // Go there like the "Explore case studies" button does (smooth scrolling
+    // handles in-page links on every device), then wait until the page has
+    // arrived, at most about 4 seconds.
+    const link = Object.assign(document.createElement("a"), { href: "#desktop" });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    let checks = 0;
+    const wait = setInterval(() => {
+      checks += 1;
+      if (!atEnd() && checks < 40) return;
+      clearInterval(wait);
+      setTimeout(open, 150);
+    }, 100);
   };
 
-  return (
-    <ModeContext.Provider value={{ mode, setMode, openContact }}>
-      {children}
-      <dialog
-        ref={dialog}
-        aria-label="Contact"
-        onClick={(event) => {
-          // A click on the dimmed backdrop (the dialog itself, outside the panel) closes it.
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-        className="m-auto w-[min(100%-24px,1100px)] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
-      >
-        <div data-lenis-prevent className="relative max-h-[90svh] overflow-y-auto rounded-[20px] bg-background px-6 pb-2 shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:px-10">
-          <form method="dialog">
-            <button
-              aria-label="Close"
-              className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full bg-subtle text-[18px] transition hover:bg-line"
-            >
-              ×
-            </button>
-          </form>
-          {contact}
-        </div>
-      </dialog>
-    </ModeContext.Provider>
-  );
+  return <ModeContext.Provider value={{ mode, setMode, openContact }}>{children}</ModeContext.Provider>;
 }
 
 // Shows its children only in one of the two views.

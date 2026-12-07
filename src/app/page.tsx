@@ -66,7 +66,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
       <RevealOnScroll />
-      <ViewModes contact={<SiteFooter popup />}>
+      <ViewModes>
 
       {/* Top bar. On narrow phones the links wrap onto their own row. */}
       {/* Top bar: stays at the top while the page scrolls, on a white, slightly
