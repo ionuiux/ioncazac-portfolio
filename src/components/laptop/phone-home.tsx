@@ -55,7 +55,7 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
           <button
             type="button"
             onClick={() => setOpen({ app: "notes" })}
-            className="flex h-[clamp(124px,19dvh,165px)] flex-col rounded-[22px] bg-white p-3.5 text-left text-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+            className="flex h-[clamp(124px,16dvh,165px)] flex-col rounded-[22px] bg-white p-3 text-left text-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
           >
             <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#d9a400]">
               <NotesGlyph className="size-3.5" /> Notes
@@ -64,9 +64,9 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
             <span className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-neutral-500">“{testimonials[0].quote}”</span>
             <span className="mt-auto text-[11px] text-neutral-400">{testimonials.length} notes</span>
           </button>
-          <div className="flex h-[clamp(124px,19dvh,165px)] flex-col overflow-hidden rounded-[22px] bg-[#1c1c1e]/85 p-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+          <div className="flex h-[clamp(124px,16dvh,165px)] flex-col overflow-hidden rounded-[22px] bg-[#1c1c1e]/85 p-3 shadow-[0_6px_18px_rgba(0,0,0,0.25)] backdrop-blur-xl">
             <span className="text-[12px] font-semibold text-[#ffd60a]">★ Awards</span>
-            <ul className="mt-1.5 space-y-1 text-[11.5px] leading-tight">
+            <ul className="mt-1 space-y-0.5 text-[11px] leading-[1.15]">
               {awards.map((award) => (
                 <li key={award.name}>
                   <span className="font-semibold">{award.name}</span>
@@ -82,7 +82,7 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
         </div>
 
         {/* Apps */}
-        <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-[clamp(8px,1.8dvh,16px)]">
+        <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-[clamp(6px,1dvh,16px)]">
           {studies.map((study) => (
             <PhoneApp key={study.slug} label={study.client.replace(" Innovations", "")} onOpen={() => setOpen({ app: "safari", slug: study.slug, title: study.client })}>
               <span className="flex size-[58px] items-center justify-center rounded-[14px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]">

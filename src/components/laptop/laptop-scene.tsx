@@ -254,16 +254,21 @@ function Phone({ studies }: { studies: DesktopStudy[] }) {
   );
 }
 
-// For visitors who ask for less motion: the desktop in a frame, no laptop.
+// For visitors who ask for less motion (Reduce Motion on iPhone and Mac): no
+// laptop or iPhone turning, just where the animation ends. The desktop (or
+// the iPhone home screen) fills the window under the top bar, and the page
+// ends there, as in the animated view.
 function StillDesktop({ studies }: { studies: DesktopStudy[] }) {
   return (
-    <section aria-label="Case studies and design shots" className="pt-6 pb-10">
-      <span id="desktop" className="block scroll-mt-14" />
-      <div className="hidden h-[min(85svh,900px)] min-h-[560px] overflow-hidden rounded-[18px] ring-1 ring-black/10 sm:block">
-        <Desktop studies={studies} live main />
-      </div>
-      <div className="mx-auto h-[85svh] max-w-[430px] overflow-hidden rounded-[40px] ring-8 ring-[#1b1b1d] sm:hidden">
-        <PhoneHome studies={studies} live main />
+    <section aria-label="Case studies and design shots" className="relative -mx-[var(--side)] mt-6">
+      <span id="desktop" className="absolute top-0 scroll-mt-14" />
+      <div className="h-[calc(100dvh-3.5rem)] overflow-hidden">
+        <div className="hidden size-full sm:block">
+          <Desktop studies={studies} live main />
+        </div>
+        <div className="size-full sm:hidden">
+          <PhoneHome studies={studies} live main />
+        </div>
       </div>
     </section>
   );
