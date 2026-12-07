@@ -163,6 +163,25 @@ export type StoryBlock = (
       items: { label: string; text: string; image: StoryImage }[];
       device?: "browser" | "phone";
     }
+  // Research methods in two columns: qualitative (why) and quantitative (how
+  // many, how often).
+  | {
+      type: "methods";
+      label: string;
+      heading: string;
+      text: string;
+      qualitative: { title: string; text: string }[];
+      quantitative: { title: string; text: string }[];
+    }
+  // How we knew a change caused the result: one card per test, from the
+  // hypothesis to the decision.
+  | {
+      type: "experiments";
+      label: string;
+      heading: string;
+      text: string;
+      items: { title: string; hypothesis: string; test: string; metric: string; guardrail?: string; decision: string }[];
+    }
   // Big numbers that count up, on a dark panel.
   | { type: "results"; label: string; numbers: { value: string; label: string }[]; text: string; images?: StoryImage[]; sticker?: string }
   // `image` is a big photo beside the quote; `photo` a small round one by the name.
@@ -350,6 +369,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "specs",
+        chapter: 3,
+        label: "How I defined the problem",
+        heading: "From signals *to a problem we could measure.*",
+        text: "I didn't start from a solution. I put what customers told us next to what the data showed, and only called something a problem when both pointed the same way.",
+        items: [
+          { title: "What customers said", text: "In interviews before the project, bookers said they typed the same offices and times again and again, fleet managers called to ask where their cars were, and finance teams were surprised by their invoices." },
+          { title: "What the data showed", text: "Mixpanel funnels and Hotjar sessions showed where booking slowed down and where people dropped off. Support questions grouped by topic put “where is my car?” at the top." },
+          { title: "The problem", text: "Booking a transfer, the task customers do most, takes too long, and customers can't see where their car is or what they will pay." },
+          { title: "Success metrics", text: "Time to book and completed bookings, measured the same way in all four markets." },
+          { title: "Guardrails", text: "Edited or cancelled bookings and support contacts about bookings, so a faster form couldn't hide more mistakes." },
+        ],
+      },
+      {
         type: "merge",
         label: "The biggest decision",
         heading: ["Four portals.", "One product."],
@@ -401,6 +434,23 @@ export const caseStudies: CaseStudy[] = [
           { title: "Six months after", text: "Interviews again, to see how needs and sentiment had changed with the new portal." },
           { title: "After every release", text: "Session-by-session user data, to find bottlenecks, unhappy paths, drop-off points and steps where people spent too long." },
           { title: "Tools", text: "Hotjar and Mixpanel for tracking and analytics, with a specific focus on P5 and P10 users." },
+        ],
+      },
+      {
+        type: "methods",
+        label: "Research methods",
+        heading: "Why people struggle, *and how many of them.*",
+        text: "Qualitative research told us why customers struggled. Quantitative research told us how many of them and how often. Every decision needed both, and AI only helped me read and summarise what real customers said and did.",
+        qualitative: [
+          { title: "Interviews", text: "With existing customers in every market, six months before, during and six months after the implementation." },
+          { title: "Moderated usability tests", text: "Customers booked, tracked and checked costs on coded prototypes while I watched where they hesitated, then the same tasks again on the next version." },
+          { title: "Operations and support teams", text: "Sessions with the people who answered customers every day, to hear the problems the data couldn't explain." },
+        ],
+        quantitative: [
+          { title: "Product analytics", text: "Mixpanel funnels and Hotjar recordings after every release: drop-off points, unhappy paths and steps where people spent too long." },
+          { title: "Surveys and questionnaires", text: "Short surveys with customers on how easy booking, tracking and billing felt, before and after launch." },
+          { title: "A/B tests", text: "The old and the new version of a flow, shown to split groups of customers and compared on one metric." },
+          { title: "Staged rollout", text: "The new portal went live market by market, so markets still on the old portal were a comparison for the ones that had switched." },
         ],
       },
       {
@@ -536,7 +586,37 @@ export const caseStudies: CaseStudy[] = [
           { title: "Completed bookings", text: "Bookings that were started and finished, in every market." },
           { title: "“Where is my car?” questions", text: "The biggest group of support questions before the live map." },
           { title: "Cost checks", text: "How often finance teams looked at their costs during a billing cycle." },
-          { title: "Customers", text: "Up 30% with the redesign and the move to one portal." },
+          { title: "Customers", text: "Up 30% over the project. Sales and the move to one portal both played a part, so this isn't a number for the design alone. The tests below show the design's own effect." },
+        ],
+      },
+      {
+        type: "experiments",
+        label: "Proving the effect",
+        heading: "How we knew *the design made the difference.*",
+        text: "A number going up after a release isn't proof on its own. So for every change that mattered, I wrote down what we expected, how we'd test it with real customers, and what must not get worse.",
+        items: [
+          {
+            title: "The booking form",
+            hypothesis: "If the form fills in what past bookings already tell us and asks one thing at a time, booking gets faster without more mistakes.",
+            test: "An A/B test: the new form against the old one, for split groups of customers.",
+            metric: "Time to book and completed bookings.",
+            guardrail: "Edited or cancelled bookings, and support contacts about bookings.",
+            decision: "The new form shipped to everyone. Booking takes about 20 seconds, 20% faster than before.",
+          },
+          {
+            title: "The live map",
+            hypothesis: "If customers can see where their car is, fewer of them will call to ask.",
+            test: "A staged rollout: markets with the live map compared with markets still on the old portal, over the same weeks.",
+            metric: "“Where is my car?” support questions per booking.",
+            decision: "The live map became the home page in every market.",
+          },
+          {
+            title: "The billing cycle",
+            hypothesis: "If finance teams see the total grow during the cycle, the invoice stops being a surprise.",
+            test: "Before and after in Mixpanel, plus a questionnaire for finance teams.",
+            metric: "How often finance teams checked their costs during a cycle.",
+            decision: "The current billing cycle stays one click away from every page.",
+          },
         ],
       },
       {
@@ -673,6 +753,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "specs",
+        chapter: 3,
+        label: "How I defined the problem",
+        heading: "From signals *to a problem we could measure.*",
+        text: "With nothing quite like ORB to learn from, I defined the problem from what athletes told us and from what the device actually recorded.",
+        items: [
+          { title: "What athletes said", text: "In interviews and talks with coaches, athletes said they wanted to know how hard they worked, how they moved and whether they took a hit, not read sensor charts." },
+          { title: "What the data showed", text: "Surveys with our target audience ranked the metrics athletes looked for most, and real session data showed how often signal and battery dropped mid-game." },
+          { title: "The problem", text: "Athletes can't turn 20+ sensor metrics into an answer, and the app has to keep working when the device loses signal." },
+          { title: "Success metrics", text: "Registration completion, from the impression kit to the first session, and task success in usability tests." },
+          { title: "Guardrails", text: "Sessions lost to dropped connections." },
+        ],
+      },
+      {
         type: "findings",
         label: "Research and testing",
         heading: "What we learned, *and what it changed.*",
@@ -701,17 +795,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        type: "specs",
-        chapter: 4,
-        label: "Research and tools",
+        type: "methods",
+        label: "Research methods",
         heading: "Athletes in the loop, *again and again.*",
-        text: "I ran interviews and usability tests with athletes throughout the project to understand their pain points, researched the market for product-market fit, and ran surveys and product demos to learn which metrics athletes cared about most.",
-        items: [
+        text: "Qualitative research told us why athletes struggled. Quantitative research told us how many of them and how often. I ran both throughout the project, with Mixpanel, Google Analytics, Maze, HubSpot and Figma prototypes.",
+        qualitative: [
           { title: "Interviews", text: "25 interviews with real athletes about their training, matches and pain points." },
-          { title: "Usability tests", text: "Tests of the main flows with athletes, across about 50 iterations." },
-          { title: "Surveys and demos", text: "Surveys and product demos with our target audience, to find the metrics they looked for most." },
-          { title: "Market research", text: "What existed around the mouthguard, to find ORB's market fit." },
-          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
+          { title: "Moderated usability tests", text: "Athletes tried the main flows on prototypes while I watched, across about 50 iterations." },
+          { title: "Product demos", text: "Demos with our target audience, to see which metrics they reached for first." },
+        ],
+        quantitative: [
+          { title: "Maze tests", text: "Unmoderated tests of each iteration, measuring task success and how long a task took." },
+          { title: "Surveys", text: "Surveys with athletes to rank the metrics they cared about most." },
+          { title: "Funnel analysis", text: "The registration funnel in Mixpanel, to find where people dropped off between the impression kit and the first session." },
+          { title: "A/B tests", text: "Two versions of a flow, shown to split groups of early users and compared on one metric." },
         ],
       },
       {
@@ -849,6 +946,28 @@ export const caseStudies: CaseStudy[] = [
         text: "We tracked registration completion in Mixpanel, and it reached about 80% for early users. Athletes go from impression kit to their first session, record reliably even in tough conditions, and review more than 20 metrics in three clear views.",
       },
       {
+        type: "experiments",
+        label: "Proving the effect",
+        heading: "How we knew *the design made the difference.*",
+        text: "A number going up after a release isn't proof on its own. So for every change that mattered, I wrote down what we expected, how we'd test it with real customers, and what must not get worse.",
+        items: [
+          {
+            title: "Getting to the first session",
+            hypothesis: "If people know what happens between ordering and the first session, more of them will finish registering.",
+            test: "An A/B test of onboarding with and without the Next Steps cards.",
+            metric: "Registration completion in Mixpanel.",
+            decision: "The Next Steps cards shipped. Registration completion reached about 80% for early users.",
+          },
+          {
+            title: "Three views, not one dashboard",
+            hypothesis: "If each session splits into heart rate, movement and impacts, athletes find their answer faster.",
+            test: "Maze tests comparing the three views with one long dashboard, on the same tasks.",
+            metric: "Task success and time to answer “how hard did I work?”",
+            decision: "Three views, each answering one question.",
+          },
+        ],
+      },
+      {
         type: "quote",
         quote:
           "Ion joined ORB as our first UX Designer and he knocked our design needs out of the park, even with the challenges of working with development IoT hardware. His work gave ORB *a great start and a strong direction.*",
@@ -984,6 +1103,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "specs",
+        chapter: 3,
+        label: "How I defined the problem",
+        heading: "From signals *to a problem we could measure.*",
+        text: "I started from the market and the people in it, and only called something a problem when interviews and numbers pointed the same way.",
+        items: [
+          { title: "What traders said", text: "In interviews, beginners said they were afraid of losing real money, and people who tried paper trading said it got boring after a week." },
+          { title: "What the data showed", text: "Surveys and card sorting gave us three personas, and market research across brokers, data apps, communities and simulators showed that no app served all three." },
+          { title: "The problem", text: "People want to learn to trade on real markets without risking real money, and without jumping between apps for data, news and discussion." },
+          { title: "Success metrics", text: "How many people come back every day, and how many join a tournament in Arena." },
+          { title: "Guardrails", text: "App Store rating and user satisfaction." },
+        ],
+      },
+      {
         type: "findings",
         label: "Research and testing",
         heading: "What we learned, *and what it changed.*",
@@ -1012,16 +1145,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        type: "specs",
-        chapter: 4,
-        label: "Research and tools",
+        type: "methods",
+        label: "Research methods",
         heading: "Finding the fit *for an all-in-one app.*",
-        text: "The market fit was an all-in-one product for fintech. To shape it, I ran interviews and presentations with stakeholders, and turned what we heard into pain points and improvements.",
-        items: [
+        text: "Qualitative research told us why people traded the way they did. Quantitative research told us how many of them and how often. Mixpanel, Google Analytics, Maze, HubSpot and Figma prototypes covered both.",
+        qualitative: [
           { title: "Interviews", text: "With traders and with stakeholders, to find the pain points in how people learn and trade." },
+          { title: "Usability tests", text: "Beginners and active traders tried the key flows, onboarding, a ticker and joining a tournament, on prototypes." },
+          { title: "Card sorting", text: "To shape the navigation around how people group markets, news and community." },
           { title: "Stakeholder presentations", text: "Research and design direction presented to the leadership team, to agree on the improvements." },
-          { title: "Market fit", text: "One product for markets, news, community and trading games, where others did one of them." },
-          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
+        ],
+        quantitative: [
+          { title: "Surveys", text: "Surveys to build the personas, and internal satisfaction surveys after launch, which put satisfaction at about 95%." },
+          { title: "Retention and funnels", text: "Mixpanel retention and conversion, before and after each change." },
+          { title: "A/B tests", text: "Two versions of a flow, shown to split groups of users and compared on one metric." },
         ],
       },
       {
@@ -1166,6 +1303,35 @@ export const caseStudies: CaseStudy[] = [
         text: "Profit.com grew to around 5 million unique users at its peak, kept a 4.8 rating on the App Store and raised $18\u00a0million in investment. We tracked success in Mixpanel, and internal surveys put user satisfaction at about 95%.",
       },
       {
+        type: "experiments",
+        label: "Proving the effect",
+        heading: "How we knew *the design made the difference.*",
+        text: "A number going up after a release isn't proof on its own. So for every change that mattered, I wrote down what we expected, how we'd test it with real customers, and what must not get worse.",
+        items: [
+          {
+            title: "A reason to come back",
+            hypothesis: "If Arena adds rankings, prizes and short challenges, people come back every day instead of dropping off after a week.",
+            test: "An A/B test of tournaments and daily wins against plain paper trading.",
+            metric: "How many people come back each day and each week.",
+            decision: "Tournaments, 1-to-1 battles, leaderboards and daily wins shipped in Arena.",
+          },
+          {
+            title: "Simple first, depth on demand",
+            hypothesis: "If every ticker starts simple with advanced charts one tap away, both beginners and active traders get what they need.",
+            test: "Usability tests with both groups, then Mixpanel on how many people opened the advanced charts.",
+            metric: "Task success for beginners, and use of advanced charts by active traders.",
+            decision: "Every ticker starts simple. Advanced charts are one tap away.",
+          },
+          {
+            title: "Satisfaction after launch",
+            hypothesis: "One app for markets, news, community and games feels better than jumping between apps.",
+            test: "Internal satisfaction surveys and the App Store rating, tracked after every release.",
+            metric: "User satisfaction and App Store rating.",
+            decision: "Satisfaction stayed at about 95% and the rating at 4.8.",
+          },
+        ],
+      },
+      {
         // From Vadim's LinkedIn recommendation, word for word.
         type: "quote",
         quote: "Any web, including responsive version, and mobile, specifically iOS apps are *treated like a piece of art* by Ion.",
@@ -1271,6 +1437,20 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "specs",
+        chapter: 3,
+        label: "How I defined the problem",
+        heading: "From signals *to a problem we could measure.*",
+        text: "I defined the problem from two sides: the developers using Digma and the engineers building it.",
+        items: [
+          { title: "What people said", text: "Developers in interviews and demos, at conferences and online, found the same things looked and worked differently from one panel to the next. Engineers said every feature started almost from zero." },
+          { title: "What the data showed", text: "An audit of every screen in the IDE plugins and the web app counted the many versions of the same buttons, issue cards, tooltips and empty states." },
+          { title: "The problem", text: "Digma's UI looks and works differently next to developers' code, and every new feature takes too long to build." },
+          { title: "Success metrics", text: "Time from idea to shipped feature, and support tickets a month." },
+          { title: "Guardrails", text: "Feature use in Mixpanel, so speed didn't come at the cost of quality." },
+        ],
+      },
+      {
         type: "findings",
         label: "Research",
         heading: "What the audit showed, *and what it changed.*",
@@ -1299,15 +1479,19 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        type: "specs",
-        chapter: 4,
-        label: "Research and tools",
+        type: "methods",
+        label: "Research methods",
         heading: "Talking to customers, *at conferences and online.*",
-        text: "Next to the audit, I ran product demos and interviews with our customers, in person at conferences and remotely online.",
-        items: [
-          { title: "Product demos", text: "Showing Digma to customers and prospects, and watching where they got stuck." },
-          { title: "Interviews", text: "With developers using Digma, about how it fit into their work in the IDE." },
-          { title: "Tools", text: "Mixpanel for tracking success metrics, Google Analytics, Maze, HubSpot and Figma prototypes." },
+        text: "Qualitative research told us why developers struggled. Quantitative research told us how many of them and how often. Mixpanel, Google Analytics, Maze, HubSpot and Figma prototypes covered both.",
+        qualitative: [
+          { title: "Interviews and demos", text: "With developers using Digma, in person at conferences and remotely online, watching where they got stuck." },
+          { title: "Usability tests", text: "Developers worked through real issues in the IDE with the new panels and the shared issue card." },
+          { title: "Engineer sessions", text: "Talks with the engineers who built the UI, about what they needed from a component library." },
+        ],
+        quantitative: [
+          { title: "UI audit", text: "Every screen in the IDE plugins and the web app, grouped and counted by pattern." },
+          { title: "Surveys", text: "Surveys with developers and with Digma's engineers, before and after the design system." },
+          { title: "Analytics before and after", text: "Mixpanel on how developers used each feature, before and after it moved to the design system." },
         ],
       },
       {
@@ -1432,6 +1616,29 @@ export const caseStudies: CaseStudy[] = [
           { value: "~10", label: "Support tickets a month, a sign of strong adoption" },
         ],
         text: "Digma was Product of the Day and Product of the Week on Product Hunt in its second launch. We tracked success in Mixpanel: around 80% of the enterprises we pitched adopted Digma, and support stayed at about 10 tickets a month. Digma was later acquired by JetBrains.",
+      },
+      {
+        type: "experiments",
+        label: "Proving the effect",
+        heading: "How we knew *the design made the difference.*",
+        text: "A number going up after a release isn't proof on its own. So for every change that mattered, I wrote down what we expected, how we'd check it with real developers, and what must not get worse.",
+        items: [
+          {
+            title: "The design system",
+            hypothesis: "If engineers build from one documented library, new features ship faster and look the same everywhere.",
+            test: "Time from idea to shipped feature, before and after the design system, plus a survey with the engineers.",
+            metric: "Days from idea to shipped feature.",
+            guardrail: "Support tickets a month.",
+            decision: "The design system became the base for every new feature, down to under 2 days from idea to shipped.",
+          },
+          {
+            title: "The shared issue card",
+            hypothesis: "If every issue type uses one compact card, developers understand an issue faster in a narrow side panel.",
+            test: "Usability tests with developers in the IDE, then Mixpanel on how often they opened an issue from the card.",
+            metric: "Task success and issues opened from the card.",
+            decision: "One shared issue card for all four issue types.",
+          },
+        ],
       },
       {
         type: "quote",

@@ -75,9 +75,11 @@ function chapterOf(block: StoryBlock): number {
       return 3;
     case "findings":
     case "carousel":
+    case "methods":
       return 4;
     case "results":
     case "measurement":
+    case "experiments":
       return 6;
     case "quote":
       return 7;
@@ -133,6 +135,65 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
         <section className="py-24 sm:py-32">
           <Heading label={block.label} heading={block.heading} text={block.text} />
           <FactSheet items={block.items} />
+        </section>
+      );
+    case "methods":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <div className="mt-14 grid gap-px border border-line bg-line lg:grid-cols-2">
+            {[
+              { name: "Qualitative", note: "Why people do what they do", items: block.qualitative },
+              { name: "Quantitative", note: "How many, and how often", items: block.quantitative },
+            ].map((group) => (
+              <div key={group.name} className="bg-background p-7 sm:p-10">
+                <h3 className="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">{group.name}</h3>
+                <p className="mt-1 text-[15px] text-muted">{group.note}</p>
+                <dl className="mt-6 border-t border-line">
+                  {group.items.map((item) => (
+                    <div key={item.title} data-reveal className="rise border-b border-line py-5 last:border-b-0 last:pb-0">
+                      <dt className="text-[17px] font-bold">{item.title}</dt>
+                      <dd className="mt-1.5 text-[16px] leading-relaxed text-neutral-600">{item.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    case "experiments":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <ol className={`mt-14 grid gap-px border border-line bg-line ${block.items.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
+            {block.items.map((item, i) => (
+              <li key={item.title} data-reveal className="rise flex flex-col bg-background p-7 sm:p-9">
+                <p className="text-[14px] font-semibold text-[var(--accent)] tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em]">{item.title}</h3>
+                <dl className="mt-6 space-y-4">
+                  {[
+                    ["Hypothesis", item.hypothesis],
+                    ["How we tested it", item.test],
+                    ["Metric", item.metric],
+                    ["Guardrail", item.guardrail],
+                  ].map(
+                    ([name, text]) =>
+                      text && (
+                        <div key={name}>
+                          <dt className="text-[13px] font-bold text-[var(--accent)]">{name}</dt>
+                          <dd className="mt-1 text-[16px] leading-relaxed text-neutral-600">{text}</dd>
+                        </div>
+                      ),
+                  )}
+                </dl>
+                <div className="mt-6 border-t border-line pt-5 sm:mt-auto">
+                  <SubLabel>Decision</SubLabel>
+                  <p className="mt-1.5 text-[16px] leading-relaxed font-bold">{item.decision}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
       );
     case "personas":
