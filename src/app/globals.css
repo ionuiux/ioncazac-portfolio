@@ -275,3 +275,19 @@ body {
     transition: none;
   }
 }
+
+/* The laptop desktop's wallpaper (src/components/laptop/desktop.tsx): the
+   macOS Tahoe picture Ion chose, 2560px wide, with its deep blue showing
+   while it loads. */
+.wallpaper {
+  background: #2c2db5 url("/desktop/wallpaper.webp") center / cover no-repeat;
+}
+
+/* The desktop's picture on the turning laptop screen: blurred glass and soft
+   shadows inside a 3D-turned element make Chrome drop parts of it, and nobody
+   can see them at that size anyway. */
+[data-still] *,
+[data-still] *::before {
+  backdrop-filter: none !important;
+  filter: none !important;
+}

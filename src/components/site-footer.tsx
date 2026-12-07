@@ -9,7 +9,9 @@ async function currentYear() {
 
 // Laid out like the "Connect" section on alicezhao.work: a big line on the
 // left, every way to reach Ion on the right, then the small print.
-export async function SiteFooter() {
+// `popup`: the same content in the homepage's Contact pop-up (laptop view),
+// without the page anchor and "Back to top".
+export async function SiteFooter({ popup = false }: { popup?: boolean }) {
   const year = await currentYear();
   const handle = (href: string) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   type Way = { label: string; value: string; href: string; external?: boolean; download?: boolean; internal?: boolean };
@@ -21,7 +23,7 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer id="contact" className="scroll-mt-14 pt-16 pb-8 sm:pt-24">
+    <footer id={popup ? undefined : "contact"} className={popup ? "pt-6 pb-8 sm:pt-8" : "scroll-mt-14 pt-16 pb-8 sm:pt-24"}>
       <div className="grid gap-12 pt-8 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <h2 className="text-[14px] font-semibold">Contact</h2>
@@ -59,13 +61,15 @@ export async function SiteFooter() {
           })}
         </ul>
       </div>
-      <div className="mt-20 flex items-center justify-between text-[12px] text-muted sm:mt-28">
+      <div className={`flex items-center justify-between text-[12px] text-muted ${popup ? "mt-12" : "mt-20 sm:mt-28"}`}>
         <p>
           © {year} {profile.name}. All rights reserved.
         </p>
-        <a href="#top" className="link-button">
-          Back to top ↑
-        </a>
+        {!popup && (
+          <a href="#top" className="link-button">
+            Back to top ↑
+          </a>
+        )}
       </div>
     </footer>
   );

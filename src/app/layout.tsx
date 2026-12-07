@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { EmbeddedLinks } from "@/components/embedded-links";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{"[data-reveal], [data-hero-line] { opacity: 1 !important; transform: none !important; translate: none !important; }"}</style>
         </noscript>
         <SmoothScroll />
+        <EmbeddedLinks />
         {children}
         {/* Vercel Web Analytics: cookie-free visit counts, see the Analytics tab in Vercel. */}
         <Analytics />

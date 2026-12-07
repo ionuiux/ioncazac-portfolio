@@ -15,7 +15,7 @@ import { profile } from "@/content/profile";
 // Everything comes from scripts/portrait-frames.py; touch screens and visitors
 // who prefer less motion see the plain photo. The eye layers stay hidden until
 // the photo itself has loaded, so they never show on an empty circle.
-export function Portrait() {
+export function Portrait({ className = "size-28 sm:size-40 lg:size-64" }: { className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   const [photoReady, setPhotoReady] = useState(false);
@@ -92,7 +92,7 @@ export function Portrait() {
   }, []);
 
   return (
-    <span ref={box} className="portrait relative block size-28 shrink-0 sm:size-40 lg:size-64">
+    <span ref={box} className={`portrait relative block shrink-0 ${className}`}>
       <Image
         src="/ion.jpg"
         alt={`Portrait of ${profile.name}`}

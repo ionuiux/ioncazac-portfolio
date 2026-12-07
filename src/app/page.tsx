@@ -1,9 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArtworkGallery } from "@/components/artwork-gallery";
+import Link from "next/link";
 import { CaseStudyCard } from "@/components/case-study-card";
 import { HorizontalScroll } from "@/components/horizontal-scroll";
+import { LaptopScene } from "@/components/laptop/laptop-scene";
+import { ContactLink, ModeOnly, ViewModes, ViewToggle, WorkLink } from "@/components/view-mode";
 import { Portrait } from "@/components/portrait";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { SiteFooter } from "@/components/site-footer";
@@ -64,6 +66,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
       />
       <RevealOnScroll />
+      <ViewModes contact={<SiteFooter popup />}>
 
       {/* Top bar. On narrow phones the links wrap onto their own row. */}
       {/* Top bar: stays at the top while the page scrolls, on a white, slightly
@@ -74,24 +77,56 @@ export default function Home() {
           {profile.name} <span className="hidden text-muted sm:inline">· {profile.tagline}</span>
         </p>
         <nav className="flex min-w-0 items-center gap-x-2.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] *:text-[12.5px] sm:gap-x-5 sm:*:text-[14px]">
-          <a href="#work" className="link-button">
-            Work
-          </a>
-          <a href="#experience" className="link-button">
-            Experience
-          </a>
-          <a href="#shots" className="link-button">
-            Shots
-          </a>
-          <a href="#contact" className="link-button">
-            Contact
-          </a>
+          <WorkLink className="link-button">Work</WorkLink>
+          <ModeOnly mode="list">
+            <span className="flex gap-x-2.5 *:text-[12.5px] sm:gap-x-5 sm:*:text-[14px]">
+              <a href="#experience" className="link-button">
+                Experience
+              </a>
+              <a href="#shots" className="link-button">
+                Shots
+              </a>
+            </span>
+          </ModeOnly>
+          <ContactLink className="link-button">Contact</ContactLink>
           <a href={profile.cv} download className="link-button">
             CV ↓
           </a>
+          <ViewToggle />
         </nav>
       </header>
 
+      <ModeOnly mode="laptop">
+      {/* Intro: Ion's photo, the line, a short subtitle and two buttons, centred. */}
+      <section className="flex flex-col items-center pt-12 pb-6 text-center sm:pt-16 lg:pt-20">
+        <div className="group/photo relative w-fit">
+          <Portrait className="size-24 sm:size-28 lg:size-32" />
+          <Available />
+        </div>
+        <h1 className="mt-8 max-w-[20ch] text-[36px] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:mt-10 sm:text-[56px] lg:text-[68px]">
+          I turn digital products into simple, AI-native ones, <span className="text-neutral-400">and ship them in code.</span>
+        </h1>
+        <p className="mt-6 max-w-[46ch] text-[16px] leading-relaxed text-pretty text-neutral-600 sm:mt-8 sm:text-[18px]">
+          Hi, I’m Ion. 12+ years across B2B and B2C products, most recently at Flovi, Digma, Profit.com, ORB and more.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3 sm:mt-8">
+          <a href="#desktop" className="inline-flex h-11 items-center rounded-full bg-[#0071e3] px-6 text-[15px] font-medium text-white transition hover:bg-[#0062c4]">
+            Explore case studies
+          </a>
+          <ContactLink className="inline-flex h-11 items-center rounded-full px-6 text-[15px] font-medium ring-1 ring-line transition hover:bg-subtle">
+            Contact me
+          </ContactLink>
+        </div>
+        <p className="mt-6 text-[13px] text-muted">Scroll to explore my desktop ↓</p>
+      </section>
+
+      {/* The laptop: its lid opens as the page scrolls, and its screen grows into a desktop
+          with the case studies, design shots and CV. */}
+      <LaptopScene studies={caseStudies.map((study) => ({ slug: study.slug, client: study.client, title: study.title, logo: `/logos/${study.slug}.svg` }))} />
+
+      </ModeOnly>
+
+      <ModeOnly mode="list">
       {/* Intro: the portrait, then a big statement, black then grey, over a still
           field of dots. Everything on it has a white backing (each line of the
           statement too), so the dots stop around it instead of running under it. */}
@@ -99,7 +134,7 @@ export default function Home() {
         <div aria-hidden className="dot-field pointer-events-none absolute inset-0 -z-10" />
         <div className="group/photo relative w-fit">
           <Portrait />
-          <Available />
+          <Available side />
         </div>
         <h1 className="mt-8 max-w-[30ch] text-[30px] leading-[1.14] font-semibold tracking-[-0.03em] text-pretty sm:mt-10 sm:text-[42px] sm:leading-[1.12] xl:text-5xl">
           <span className="bg-background [-webkit-box-decoration-break:clone] [box-decoration-break:clone]">
@@ -250,6 +285,8 @@ export default function Home() {
       </section>
 
       <SiteFooter />
+      </ModeOnly>
+      </ViewModes>
     </main>
   );
 }
@@ -258,10 +295,11 @@ export default function Home() {
 // edge crosses 45°, 14.6% in from the corner) that opens into a chip saying Ion
 // is available while the photo or the dot is hovered. The photo sits at the
 // left of the page, so the chip grows to the right. Touch screens can't hover,
-// so there it shows open. The text is always there for screen readers.
-function Available() {
+// so there it shows open, centred under the photo. The text is always there for
+// screen readers.
+function Available({ side = false }: { side?: boolean }) {
   return (
-    <span className="absolute bottom-[calc(14.6%-11px)] left-[calc(85.4%-11px)] z-10 flex items-center rounded-full bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/5">
+    <span className={`absolute bottom-[calc(14.6%-11px)] left-[calc(85.4%-11px)] z-10 flex items-center ${side ? "" : "[@media(hover:none)]:-bottom-3 [@media(hover:none)]:left-1/2 [@media(hover:none)]:-translate-x-1/2"} rounded-full bg-white p-1 shadow-[0_4px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/5`}>
       <span aria-hidden className="size-3.5 shrink-0 rounded-full bg-emerald-500" />
       <span className="max-w-0 overflow-hidden text-[13px] leading-none font-medium whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/photo:max-w-[220px] group-hover/photo:px-2 group-hover/photo:opacity-100 [@media(hover:none)]:max-w-[220px] [@media(hover:none)]:px-2 [@media(hover:none)]:opacity-100">
         Available for new offers
