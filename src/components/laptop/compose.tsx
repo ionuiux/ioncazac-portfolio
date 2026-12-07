@@ -13,7 +13,7 @@ import { profile } from "@/content/profile";
 const SUBJECT = "Hey Ion, let’s meet";
 const MESSAGE = "Hey Ion,\n\nYour website looks interesting to me, and I would like to work with you. Let’s hop on a call whenever you’re available.\n\nBest,\n";
 
-type State = { status: "idle" | "sending" | "sent" } | { status: "error"; message: string; fallback: boolean };
+type State = { status: "idle" | "sending" } | { status: "sent"; number?: string } | { status: "error"; message: string; fallback: boolean };
 
 export function Compose({ variant, onCancel }: { variant: "ios" | "mac"; onCancel?: () => void }) {
   const [from, setFrom] = useState("");
@@ -34,7 +34,7 @@ export function Compose({ variant, onCancel }: { variant: "ios" | "mac"; onCance
         body: JSON.stringify({ from, subject, message, company }),
       });
       const result = await response.json().catch(() => ({}));
-      if (response.ok) setState({ status: "sent" });
+      if (response.ok) setState({ status: "sent", number: result.number });
       else setState({ status: "error", message: result.error ?? "The message couldn't be sent.", fallback: Boolean(result.fallback) });
     } catch {
       setState({ status: "error", message: "The message couldn't be sent.", fallback: true });
@@ -46,6 +46,7 @@ export function Compose({ variant, onCancel }: { variant: "ios" | "mac"; onCance
       <div className="flex size-full flex-col items-center justify-center gap-3 bg-white p-8 text-center">
         <span className="flex size-14 items-center justify-center rounded-full bg-[#0a84ff] text-[26px] text-white">✓</span>
         <p className="text-[18px] font-semibold">Message sent</p>
+        {state.number && <p className="text-[13px] text-neutral-400 tabular-nums">Submission #{state.number}</p>}
         <p className="max-w-[26ch] text-[14px] text-neutral-500">Thanks! Ion will get back to you at {from} soon.</p>
         {onCancel && (
           <button type="button" onClick={onCancel} className="mt-2 text-[15px] font-medium text-[#0a84ff]">
