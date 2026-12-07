@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import type Lenis from "lenis";
 import { ReactLenis, useLenis } from "lenis/react";
 import { useReducedMotion } from "@/lib/motion";
 
@@ -21,6 +22,10 @@ export function SmoothScroll() {
   );
 }
 
+// The page's Lenis, for code outside the ReactLenis tree (the homepage's
+// "Explore case studies" glide, see view-mode.tsx). Empty with reduced motion.
+export const smoothScroller: { current: Lenis | null } = { current: null };
+
 // Opening another page mid-glide would otherwise carry the glide onto it, pulling
 // the new page away from the top. So clicking a link, or Back/Forward, first
 // stops the glide where it is (stop + start resets Lenis to the current position).
@@ -28,6 +33,7 @@ function StopGlideOnNavigation() {
   const lenis = useLenis();
   useEffect(() => {
     if (!lenis) return;
+    smoothScroller.current = lenis;
     const stopGlide = () => {
       lenis.stop();
       lenis.start();
@@ -38,6 +44,7 @@ function StopGlideOnNavigation() {
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", stopGlide);
     return () => {
+      smoothScroller.current = null;
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", stopGlide);
     };

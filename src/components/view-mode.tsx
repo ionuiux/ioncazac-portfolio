@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { useLenis } from "lenis/react";
+import { smoothScroller } from "@/components/smooth-scroll";
 
 // The homepage has two views, switched from the top bar:
 //   - "laptop" (the default): the intro, then the laptop whose screen becomes
@@ -19,39 +19,62 @@ const ModeContext = createContext<{ mode: Mode; setMode: (mode: Mode) => void; o
 
 export function ViewModes({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<Mode>("laptop");
-  const lenis = useLenis();
-
   const setMode = (next: Mode) => {
     if (next === mode) return;
     setModeState(next);
     // Start the other view from the top, like a new page.
-    lenis?.scrollTo(0, { immediate: true, force: true });
+    smoothScroller.current?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
   };
 
-  // Laptop view: Contact first scrolls to the end of the page, where the
+  // Laptop view: Contact first glides to the end of the page, where the
   // desktop (or the iPhone) fills the screen, then opens Contact there.
-  const openContact = () => {
-    const open = () => window.dispatchEvent(new Event("ion:contact"));
-    const atEnd = () => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 4;
-    if (atEnd()) return open();
-    // Go there like the "Explore case studies" button does (smooth scrolling
-    // handles in-page links on every device), then wait until the page has
-    // arrived, at most about 4 seconds.
-    const link = Object.assign(document.createElement("a"), { href: "#desktop" });
-    document.body.append(link);
-    link.click();
-    link.remove();
-    let checks = 0;
-    const wait = setInterval(() => {
-      checks += 1;
-      if (!atEnd() && checks < 40) return;
-      clearInterval(wait);
-      setTimeout(open, 150);
-    }, 100);
-  };
+  const openContact = () => glideToDesktop(() => window.dispatchEvent(new Event("ion:contact")));
 
   return <ModeContext.Provider value={{ mode, setMode, openContact }}>{children}</ModeContext.Provider>;
+}
+
+// Glides down to the end of the page, slowly enough that the laptop's lid
+// opening and its screen growing to fill the window play out on the way, then
+// runs `then`. Without smooth scrolling (reduced motion) it jumps.
+export function glideToDesktop(then?: () => void) {
+  const bottom = () => document.documentElement.scrollHeight - window.innerHeight;
+  const distance = bottom() - window.scrollY;
+  if (distance <= 4) return then?.();
+  const lenis = smoothScroller.current;
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (then) setTimeout(then, 150);
+  };
+  if (lenis) {
+    // Longer trips take a little longer, between about 1.8 and 3 seconds.
+    const duration = Math.min(3, Math.max(1.8, distance / 900));
+    lenis.scrollTo(bottom(), { duration, easing: easeInOutCubic, force: true, lock: true, onComplete: finish });
+    setTimeout(finish, duration * 1000 + 600);
+  } else {
+    window.scrollTo(0, bottom());
+    finish();
+  }
+}
+
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// "Explore case studies" and "Work" in the laptop view: the glide down to the desktop.
+export function DesktopLink({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <a
+      href="#desktop"
+      className={className}
+      onClick={(event) => {
+        event.preventDefault();
+        glideToDesktop(() => history.replaceState(null, "", "#desktop"));
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 // Shows its children only in one of the two views.
@@ -128,8 +151,9 @@ export function ContactLink({ className, children }: { className?: string; child
 // A link to the case studies: the desktop in the laptop view, the row of cards in the list view.
 export function WorkLink({ className, children }: { className?: string; children: ReactNode }) {
   const { mode } = useContext(ModeContext);
+  if (mode === "laptop") return <DesktopLink className={className}>{children}</DesktopLink>;
   return (
-    <a href={mode === "laptop" ? "#desktop" : "#work"} className={className}>
+    <a href="#work" className={className}>
       {children}
     </a>
   );

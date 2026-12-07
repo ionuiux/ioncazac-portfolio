@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CaseStudyCard } from "@/components/case-study-card";
 import { HorizontalScroll } from "@/components/horizontal-scroll";
 import { LaptopScene } from "@/components/laptop/laptop-scene";
-import { ContactLink, ModeOnly, ViewModes, ViewToggle, WorkLink } from "@/components/view-mode";
+import { ContactLink, DesktopLink, ModeOnly, ViewModes, ViewToggle, WorkLink } from "@/components/view-mode";
 import { Portrait } from "@/components/portrait";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import { SiteFooter } from "@/components/site-footer";
@@ -110,9 +110,9 @@ export default function Home() {
           Hi, I’m Ion. 12+ years across B2B and B2C products, most recently at Flovi, Digma, Profit.com, ORB and more.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-3 sm:mt-8">
-          <a href="#desktop" className="inline-flex h-11 items-center rounded-full bg-[#0071e3] px-6 text-[15px] font-medium text-white transition hover:bg-[#0062c4]">
+          <DesktopLink className="inline-flex h-11 items-center rounded-full bg-[#0071e3] px-6 text-[15px] font-medium text-white transition hover:bg-[#0062c4]">
             Explore case studies
-          </a>
+          </DesktopLink>
           <ContactLink className="inline-flex h-11 items-center rounded-full px-6 text-[15px] font-medium ring-1 ring-line transition hover:bg-subtle">
             Contact me
           </ContactLink>

@@ -7,6 +7,7 @@ import { awards, profile, testimonials } from "@/content/profile";
 import { apps } from "./apps";
 import { Compose } from "./compose";
 import { AppIcon, LockGlyph, type DesktopStudy } from "./desktop";
+import { MailIcon } from "./icons";
 
 type Open =
   | { app: "safari"; slug: string; title: string }
@@ -47,24 +48,25 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
     <div inert={!live} data-still={live ? undefined : ""} className="wallpaper relative flex size-full flex-col overflow-hidden text-white select-none">
       <StatusBar live={live} dark={false} />
 
-      <div className="flex min-h-0 flex-1 flex-col px-5 pt-3">
+      {/* Widgets and apps scroll if a short screen can't fit them; the dock stays put. */}
+      <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-3 [scrollbar-width:none]">
         {/* Widgets */}
         <div className="grid grid-cols-2 gap-4">
           <button
             type="button"
             onClick={() => setOpen({ app: "notes" })}
-            className="flex aspect-square flex-col rounded-[22px] bg-white p-3.5 text-left text-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
+            className="flex h-[clamp(124px,19dvh,165px)] flex-col rounded-[22px] bg-white p-3.5 text-left text-neutral-900 shadow-[0_6px_18px_rgba(0,0,0,0.25)]"
           >
             <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#d9a400]">
               <NotesGlyph className="size-3.5" /> Notes
             </span>
             <span className="mt-1.5 text-[13px] font-semibold">Recommendations</span>
-            <span className="mt-1 line-clamp-3 text-[11.5px] leading-snug text-neutral-500">“{testimonials[0].quote}”</span>
+            <span className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-neutral-500">“{testimonials[0].quote}”</span>
             <span className="mt-auto text-[11px] text-neutral-400">{testimonials.length} notes</span>
           </button>
-          <div className="flex aspect-square flex-col rounded-[22px] bg-[#1c1c1e]/85 p-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+          <div className="flex h-[clamp(124px,19dvh,165px)] flex-col overflow-hidden rounded-[22px] bg-[#1c1c1e]/85 p-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.25)] backdrop-blur-xl">
             <span className="text-[12px] font-semibold text-[#ffd60a]">★ Awards</span>
-            <ul className="mt-2 space-y-1.5 text-[12px] leading-tight">
+            <ul className="mt-1.5 space-y-1 text-[11.5px] leading-tight">
               {awards.map((award) => (
                 <li key={award.name}>
                   <span className="font-semibold">{award.name}</span>
@@ -80,7 +82,7 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
         </div>
 
         {/* Apps */}
-        <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-4">
+        <ul className="mt-3 grid grid-cols-4 gap-x-2 gap-y-[clamp(8px,1.8dvh,16px)]">
           {studies.map((study) => (
             <PhoneApp key={study.slug} label={study.client.replace(" Innovations", "")} onOpen={() => setOpen({ app: "safari", slug: study.slug, title: study.client })}>
               <span className="flex size-[58px] items-center justify-center rounded-[14px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
@@ -88,9 +90,6 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
               </span>
             </PhoneApp>
           ))}
-          <PhoneApp label="Files" onOpen={() => setOpen({ app: "files" })}>
-            <FilesIcon />
-          </PhoneApp>
           {apps.map((app) => (
             <PhoneApp key={app.name} label={app.name} onOpen={() => tryLocked(app.name)}>
               <AppIcon app={app} size="size-[58px] rounded-[14px]" />
@@ -98,21 +97,22 @@ export function PhoneHome({ studies, live, main = false }: { studies: DesktopStu
           ))}
         </ul>
 
-        {/* Dock */}
-        <div className="mt-auto mb-7 grid grid-cols-4 gap-2 rounded-[30px] bg-white/20 p-3 backdrop-blur-xl">
-          <PhoneApp label="Mail" bare onOpen={() => setOpen({ app: "mail" })}>
-            <MailIcon />
-          </PhoneApp>
-          <PhoneApp label="Photos" bare onOpen={() => setOpen({ app: "photos" })}>
-            <PhotosIcon />
-          </PhoneApp>
-          <PhoneApp label="Notes" bare onOpen={() => setOpen({ app: "notes" })}>
-            <NotesIcon />
-          </PhoneApp>
-          <PhoneApp label="Safari" bare onOpen={() => setOpen({ app: "safari", slug: "", title: "All work" })}>
-            <SafariIcon />
-          </PhoneApp>
-        </div>
+      </div>
+
+      {/* Dock */}
+      <div className="mx-3 mb-3 grid shrink-0 grid-cols-4 gap-2 rounded-[30px] bg-white/20 p-3 backdrop-blur-xl">
+        <PhoneApp label="Mail" bare onOpen={() => setOpen({ app: "mail" })}>
+          <MailIcon />
+        </PhoneApp>
+        <PhoneApp label="Files" bare onOpen={() => setOpen({ app: "files" })}>
+          <FilesIcon />
+        </PhoneApp>
+        <PhoneApp label="Notes" bare onOpen={() => setOpen({ app: "notes" })}>
+          <NotesIcon />
+        </PhoneApp>
+        <PhoneApp label="Photos" bare onOpen={() => setOpen({ app: "photos" })}>
+          <PhotosIcon />
+        </PhoneApp>
       </div>
 
       {/* "Locked" banner */}
@@ -307,24 +307,14 @@ function StatusBar({ live, dark }: { live: boolean; dark: boolean }) {
 }
 
 // App icons drawn for this page (not Apple's own artwork).
-function MailIcon() {
-  return (
-    <span className="flex size-[58px] items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#5ac8fa,#0a84ff)] shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
-      <svg viewBox="0 0 32 24" className="w-8" aria-hidden>
-        <rect x="1" y="1" width="30" height="22" rx="3" fill="#fff" />
-        <path d="M2 3l14 11L30 3" fill="none" stroke="#0a84ff" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
-    </span>
-  );
-}
-
 function PhotosIcon() {
-  const colours = ["#ff9f0a", "#ffd60a", "#30d158", "#64d2ff", "#0a84ff", "#bf5af2", "#ff375f", "#ff453a"];
+  // Eight soft petals overlapping around the middle, as on the iPhone.
+  const colours = ["#f5a623", "#f8d33c", "#a6d24f", "#4fc28a", "#45a9de", "#6d77d6", "#b66ad1", "#ef5f6f"];
   return (
     <span className="flex size-[58px] items-center justify-center rounded-[14px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
-      <svg viewBox="-20 -20 40 40" className="w-10" aria-hidden>
+      <svg viewBox="-20 -20 40 40" className="w-[46px]" aria-hidden>
         {colours.map((colour, i) => (
-          <ellipse key={colour} cx="0" cy="-9" rx="5.5" ry="9" fill={colour} opacity="0.85" transform={`rotate(${i * 45})`} style={{ mixBlendMode: "multiply" }} />
+          <rect key={colour} x="-3.2" y="-16.5" width="12.5" height="16.5" rx="6.2" fill={colour} opacity="0.82" transform={`rotate(${i * 45})`} style={{ mixBlendMode: "multiply" }} />
         ))}
       </svg>
     </span>
@@ -350,19 +340,6 @@ function NotesGlyph({ className }: { className?: string }) {
       <rect x="1" y="1" width="12" height="12" rx="2.5" fill="currentColor" />
       <path d="M4 6h6M4 9h4" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
-  );
-}
-
-function SafariIcon() {
-  return (
-    <span className="flex size-[58px] items-center justify-center rounded-[14px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
-      <svg viewBox="-20 -20 40 40" className="w-11" aria-hidden>
-        <circle r="18" fill="#0a84ff" />
-        <circle r="15.5" fill="none" stroke="#fff" strokeOpacity=".5" strokeDasharray="1 3" />
-        <path d="M-3 3L10-10L3-3z" fill="#ff3b30" />
-        <path d="M-3 3L-10 10L3-3z" fill="#fff" />
-      </svg>
-    </span>
   );
 }
 

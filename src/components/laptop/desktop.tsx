@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { artworks } from "@/content/artworks";
 import { apps, type App } from "./apps";
 import { Compose, ContactDetails } from "./compose";
+import { MailIcon } from "./icons";
 import { awards, profile, testimonials } from "@/content/profile";
 
 export type DesktopStudy = { slug: string; client: string; title: string; logo: string };
@@ -15,6 +16,7 @@ type Win =
   | { id: "cv" }
   | { id: "notes" }
   | { id: "contact" }
+  | { id: "mail" }
   | { id: `safari-${string}`; slug: string }
   | { id: `shot-${number}`; shot: number };
 
@@ -26,6 +28,7 @@ const PLACES: Record<string, [number, number, number, number]> = {
   cv: [24, 6, 48, 90],
   notes: [10, 8, 74, 78],
   contact: [16, 7, 62, 84],
+  mail: [27, 9, 44, 76],
   safari: [5, 5.5, 84, 90],
   shot: [14, 9, 64, 80],
 };
@@ -140,6 +143,7 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
         <DesktopIcon label="Case studies" onOpen={() => open({ id: "cases" })} icon={<FolderIcon />} />
         <DesktopIcon label="Design shots" onOpen={() => open({ id: "shots" })} icon={<FolderIcon />} />
         <DesktopIcon label="Ion-Cazac-CV.pdf" onOpen={() => open({ id: "cv" })} icon={<PdfIcon />} />
+        <DesktopIcon label="Mail" onOpen={() => open({ id: "mail" })} icon={<MailIcon size="size-12 rounded-[13px] @3xl:size-[52px]" />} />
       </ul>
 
       {/* Sticky notes on the desktop, under the windows (phones: just two). */}
@@ -288,6 +292,12 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
                   Open full PDF ↗
                 </a>
               </div>
+            </Window>
+          );
+        if (win.id === "mail")
+          return (
+            <Window key={win.id} title="New Message" {...common}>
+              <Compose variant="mac" onCancel={() => close(win.id)} />
             </Window>
           );
         if (win.id === "contact")

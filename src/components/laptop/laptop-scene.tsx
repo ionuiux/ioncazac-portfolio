@@ -121,11 +121,13 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
   return (
     <section ref={section} aria-label="Case studies and design shots" className="pointer-events-none relative -mx-[var(--side)] -mt-[min(20svh,170px)] h-[300svh]">
       {/* "Work" and "Explore case studies" land here, at the end of the page, with the desktop ready to use. */}
-      <span id="desktop" aria-hidden className="absolute bottom-[calc(100svh-56px)]" />
+      <span id="desktop" aria-hidden className="absolute bottom-[calc(100dvh-56px)]" />
       {/* The section starts a little under the intro's buttons, so the closed
           laptop sits close to them; the stage lets clicks through to them
           until the desktop is there. */}
-      <div ref={stage} className="pointer-events-none sticky top-14 h-[calc(100svh-3.5rem)] overflow-hidden">
+      {/* dvh: on phones the visible height changes as the browser's toolbar
+          shrinks, and the screen should always reach the bottom. */}
+      <div ref={stage} className="pointer-events-none sticky top-14 h-[calc(100dvh-3.5rem)] overflow-hidden">
         <div aria-hidden className="absolute inset-0">
           <div
             ref={zoom}
