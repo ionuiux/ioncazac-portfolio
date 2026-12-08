@@ -72,7 +72,7 @@ export default function Home() {
       {/* Top bar: stays at the top while the page scrolls, on a white, slightly
           see-through band that runs into the side margins. Always one row (56px
           tall): on phones the tagline hides and the links get closer together. */}
-      <header className="sticky top-0 z-50 -mx-[var(--side)] flex h-14 items-center justify-between gap-3 bg-background/90 px-[var(--side)] text-[12.5px] backdrop-blur-md sm:gap-4 sm:text-[14px]">
+      <header className="site-bar sticky top-0 z-50 -mx-[var(--side)] flex h-14 items-center justify-between gap-3 bg-background/90 px-[var(--side)] text-[12.5px] backdrop-blur-md sm:gap-4 sm:text-[14px]">
         <p className="shrink-0 font-medium">
           {profile.name} <span className="hidden text-muted sm:inline">· {profile.tagline}</span>
         </p>

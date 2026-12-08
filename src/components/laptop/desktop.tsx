@@ -54,6 +54,9 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
   const [windows, setWindows] = useState<Win[]>([{ id: "cases" }, { id: "shots" }]);
   const [stack, setStack] = useState<string[]>(["shots", "cases"]);
   const [moved, setMoved] = useState<Record<string, [number, number]>>({});
+  // Windows that fill the desktop (case studies open this way); the green
+  // button switches between that and the window's usual size.
+  const [full, setFull] = useState<Record<string, boolean>>({});
 
   const open = (win: Win) => {
     setWindows((list) => (list.some((w) => w.id === win.id) ? list : [...list, win]));
@@ -103,7 +106,10 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
     return () => node.removeEventListener("keydown", onKey);
   }, [front, live]);
 
-  const openStudy = (slug: string) => open({ id: `safari-${slug}`, slug });
+  const openStudy = (slug: string) => {
+    if (!windows.some((w) => w.id === `safari-${slug}`)) setFull((all) => ({ ...all, [`safari-${slug}`]: true }));
+    open({ id: `safari-${slug}`, slug });
+  };
 
   return (
     <div
@@ -112,7 +118,7 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
       data-still={live ? undefined : ""}
       className="wallpaper @container relative size-full overflow-hidden text-left text-[13px] text-neutral-900 select-none"
     >
-      <MenuBar live={live} />
+      <MenuBar live={live} onAvailable={() => open({ id: "mail" })} />
 
       {/* Ion's apps, locked, in two columns beside the folders (laptops only). */}
       <ul className="absolute top-12 right-[7.5rem] hidden grid-cols-2 gap-x-1 gap-y-3 @3xl:grid">
@@ -213,6 +219,8 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
           onMove: (offset: [number, number]) => setMoved((all) => ({ ...all, [win.id]: offset })),
           onFocus: () => open(win),
           onClose: () => close(win.id),
+          full: Boolean(full[win.id]),
+          onToggleSize: () => setFull((all) => ({ ...all, [win.id]: !all[win.id] })),
         };
         if (win.id === "cases")
           return (
@@ -342,7 +350,7 @@ export function Desktop({ studies, live, main = false }: { studies: DesktopStudy
 
 // The bar along the top: Ion's monogram where the system's logo would be, the
 // usual menus (just words), and on the right Ion's status and the time.
-function MenuBar({ live }: { live: boolean }) {
+function MenuBar({ live, onAvailable }: { live: boolean; onAvailable: () => void }) {
   const [time, setTime] = useState("");
   useEffect(() => {
     if (!live) return;
@@ -363,10 +371,17 @@ function MenuBar({ live }: { live: boolean }) {
           {menu}
         </span>
       ))}
-      <span className="ml-auto flex items-center gap-1.5">
+      {/* Ion's status; a click opens a new email to him. */}
+      <button
+        type="button"
+        onClick={onAvailable}
+        title="Write to Ion"
+        className="-mx-1.5 ml-auto flex items-center gap-1.5 rounded-[5px] px-1.5 py-0.5 outline-none hover:bg-white/20 focus-visible:bg-white/25 active:bg-white/30"
+      >
         <span aria-hidden className="size-2 rounded-full bg-emerald-400" />
         <span className="hidden @xl:inline">Available for new offers</span>
-      </span>
+        <span className="sr-only @xl:hidden">Available for new offers: write to Ion</span>
+      </button>
       <span className="tabular-nums">{time}</span>
     </div>
   );
@@ -397,6 +412,8 @@ function Window({
   onMove,
   onFocus,
   onClose,
+  full,
+  onToggleSize,
   tools,
   safari,
   dark = false,
@@ -410,6 +427,8 @@ function Window({
   onMove: (offset: [number, number]) => void;
   onFocus: () => void;
   onClose: () => void;
+  full: boolean;
+  onToggleSize: () => void;
   tools?: ReactNode;
   safari?: string;
   dark?: boolean;
@@ -419,7 +438,7 @@ function Window({
   const drag = useRef<{ x: number; y: number; from: [number, number] } | null>(null);
 
   const onPointerDown = (event: ReactPointerEvent) => {
-    if (event.button !== 0 || (event.target as Element).closest("button, a")) return;
+    if (full || event.button !== 0 || (event.target as Element).closest("button, a")) return;
     drag.current = { x: event.clientX, y: event.clientY, from: offset ?? [0, 0] };
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   };
@@ -447,7 +466,11 @@ function Window({
       aria-label={title}
       onPointerDownCapture={onFocus}
       style={style}
-      className={`absolute inset-x-1.5 top-9 bottom-1.5 flex flex-col overflow-hidden rounded-[12px] ring-1 ring-black/15 @3xl:inset-auto @3xl:top-[var(--t)] @3xl:left-[var(--l)] @3xl:h-[var(--h)] @3xl:w-[var(--w)] @3xl:translate-x-[var(--dx)] @3xl:translate-y-[var(--dy)] ${
+      className={`absolute flex flex-col overflow-hidden ring-1 ring-black/15 ${
+        full
+          ? "inset-x-0 top-7 bottom-0 @3xl:top-8"
+          : "inset-x-1.5 top-9 bottom-1.5 rounded-[12px] @3xl:inset-auto @3xl:top-[var(--t)] @3xl:left-[var(--l)] @3xl:h-[var(--h)] @3xl:w-[var(--w)] @3xl:translate-x-[var(--dx)] @3xl:translate-y-[var(--dy)]"
+      } ${
         active ? "shadow-[0_24px_70px_rgba(0,0,0,0.4)]" : "shadow-[0_12px_36px_rgba(0,0,0,0.22)]"
       } ${dark ? "bg-neutral-900 text-white" : "bg-white/85 backdrop-blur-2xl"}`}
     >
@@ -456,7 +479,10 @@ function Window({
         onPointerMove={onPointerMove}
         onPointerUp={stop}
         onPointerCancel={stop}
-        className={`relative flex h-11 shrink-0 items-center gap-3 border-b px-3.5 @3xl:cursor-grab @3xl:active:cursor-grabbing ${
+        onDoubleClick={(event) => {
+          if (!(event.target as Element).closest("button, a")) onToggleSize();
+        }}
+        className={`relative flex h-11 shrink-0 items-center gap-3 border-b px-3.5 ${full ? "" : "@3xl:cursor-grab @3xl:active:cursor-grabbing"} ${
           dark ? "border-white/10 bg-neutral-800" : "border-black/10 bg-white/60"
         }`}
       >
@@ -472,7 +498,17 @@ function Window({
             </svg>
           </button>
           <span aria-hidden className={`size-3 rounded-full ring-1 ring-black/10 ${active ? "bg-[#febc2e]" : "bg-neutral-300"}`} />
-          <span aria-hidden className={`size-3 rounded-full ring-1 ring-black/10 ${active ? "bg-[#28c840]" : "bg-neutral-300"}`} />
+          <button
+            type="button"
+            onClick={onToggleSize}
+            aria-label={full ? `Make ${title} smaller` : `Fill the screen with ${title}`}
+            title={full ? "Make smaller" : "Fill the screen"}
+            className={`group/size hidden size-3 items-center justify-center rounded-full ring-1 ring-black/10 outline-none focus-visible:ring-2 focus-visible:ring-sky-500 @3xl:flex ${active ? "bg-[#28c840]" : "bg-neutral-300 hover:bg-[#28c840]"}`}
+          >
+            <svg viewBox="0 0 8 8" className="size-[7px] opacity-0 group-hover/size:opacity-70 group-focus-visible/size:opacity-70" aria-hidden>
+              <path d={full ? "M1 4.5h2.5V7M7 3.5H4.5V1" : "M1 7V3.5L4.5 7zM7 1v3.5L3.5 1z"} fill={full ? "none" : "#0a4d12"} stroke="#0a4d12" strokeWidth={full ? 1.2 : 0} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
         {safari ? (
           <>

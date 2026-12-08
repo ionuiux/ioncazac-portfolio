@@ -101,9 +101,16 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
       screen.current.style.visibility = swap > 0 ? "visible" : "hidden";
     }
     setLive(progress >= LIVE);
+    // Laptops: once the screen has filled the window, the site's top bar
+    // fades away so the desktop has the whole window (see .site-bar in
+    // globals.css); it comes back on the way up. A hidden scene (list view)
+    // never counts.
+    setImmersive(Boolean(stage.current?.offsetHeight) && progress >= FILLED - 0.03);
   };
 
   const section = useScrollProgress<HTMLElement>(draw, 0.6, 1);
+
+  useEffect(() => () => setImmersive(false), []);
 
   useEffect(() => {
     const node = stage.current;
@@ -127,7 +134,7 @@ function Scene({ studies }: { studies: DesktopStudy[] }) {
           until the desktop is there. */}
       {/* dvh: on phones the visible height changes as the browser's toolbar
           shrinks, and the screen should always reach the bottom. */}
-      <div ref={stage} className="pointer-events-none sticky top-14 h-[calc(100dvh-3.5rem)] overflow-hidden">
+      <div ref={stage} className="pointer-events-none sticky top-14 h-[calc(100dvh-3.5rem)] overflow-hidden sm:top-0 sm:h-dvh">
         <div aria-hidden className="absolute inset-0">
           <div
             ref={zoom}
@@ -259,10 +266,23 @@ function Phone({ studies }: { studies: DesktopStudy[] }) {
 // the iPhone home screen) fills the window under the top bar, and the page
 // ends there, as in the animated view.
 function StillDesktop({ studies }: { studies: DesktopStudy[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const check = () => {
+      const node = box.current;
+      setImmersive(Boolean(node?.offsetHeight) && node!.getBoundingClientRect().top <= 1);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", check);
+      setImmersive(false);
+    };
+  }, []);
   return (
     <section aria-label="Case studies and design shots" className="relative -mx-[var(--side)] mt-6">
-      <span id="desktop" className="absolute top-0 scroll-mt-14" />
-      <div className="h-[calc(100dvh-3.5rem)] overflow-hidden">
+      <span id="desktop" className="absolute top-0 scroll-mt-14 sm:scroll-mt-0" />
+      <div ref={box} className="h-[calc(100dvh-3.5rem)] overflow-hidden sm:h-dvh">
         <div className="hidden size-full sm:block">
           <Desktop studies={studies} live main />
         </div>
@@ -272,4 +292,11 @@ function StillDesktop({ studies }: { studies: DesktopStudy[] }) {
       </div>
     </section>
   );
+}
+
+// Marks the page while the desktop fills the window (laptops), so the site's
+// top bar can fade out. Only touches the page when the state changes.
+function setImmersive(on: boolean) {
+  const root = document.documentElement;
+  if (root.hasAttribute("data-immersive") !== on) root.toggleAttribute("data-immersive", on);
 }

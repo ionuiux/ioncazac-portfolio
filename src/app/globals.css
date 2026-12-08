@@ -291,3 +291,19 @@ body {
   backdrop-filter: none !important;
   filter: none !important;
 }
+
+/* The homepage's top bar fades away while the laptop's desktop fills the
+   window (laptops and bigger), and fades back on the way up. The laptop
+   scene sets data-immersive on <html> (src/components/laptop/laptop-scene.tsx). */
+.site-bar {
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s ease;
+}
+@media (min-width: 640px) {
+  html[data-immersive] .site-bar {
+    opacity: 0;
+    translate: 0 -100%;
+    pointer-events: none;
+  }
+}
