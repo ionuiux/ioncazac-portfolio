@@ -6,14 +6,15 @@ import eyes from "@/content/portrait-eyes.json";
 import { profile } from "@/content/profile";
 
 // Ion's photo on the homepage. With a mouse over it, the eyes blink once and
-// then follow the cursor; when it leaves, they drift back.
+// then follow the cursor; when it leaves, they drift back. On touch screens a
+// tap makes it blink and look around.
 //   - Blink: two extra frames (half-closed, closed) flick in, see .portrait in globals.css.
 //   - Tracking: each iris is its own small image, slid around inside the eye
 //     opening (clipped to the eye's outline) over the white of the eye. Looking
 //     down, the upper lids come down with the eyes, in small steps. At rest the
 //     layers line up exactly with the photo, so nothing looks different.
-// Everything comes from scripts/portrait-frames.py; touch screens and visitors
-// who prefer less motion see the plain photo. The eye layers stay hidden until
+// Everything comes from scripts/portrait-frames.py; visitors who prefer less
+// motion see the plain photo. The eye layers stay hidden until
 // the photo itself has loaded, so they never show on an empty circle.
 export function Portrait({ className = "size-28 sm:size-40 lg:size-64" }: { className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
@@ -82,11 +83,44 @@ export function Portrait({ className = "size-28 sm:size-40 lg:size-64" }: { clas
       run();
     };
 
+    // Touch screens (no mouse to follow): a tap on the photo, after a short
+    // pause (300ms), makes it blink once and then look around: left, right,
+    // up, down, and back to the middle.
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (ms: number, then: () => void) => timers.push(setTimeout(then, ms));
+    const lookAround = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      timers.forEach(clearTimeout);
+      timers = [];
+      later(300, () => {
+        // Restart the blink even if the last one just played.
+        el.classList.remove("portrait-tap");
+        void el.offsetWidth;
+        el.classList.add("portrait-tap");
+      });
+      later(500, () => el.classList.remove("portrait-tap"));
+      const look = (x: number, y: number) => () => {
+        target.x = x * eyes.range.x;
+        target.y = y * (y > 0 ? eyes.range.down : eyes.range.up);
+        run();
+      };
+      [
+        [-1, 0],
+        [1, 0],
+        [0.3, -1],
+        [-0.3, 1],
+        [0, 0],
+      ].forEach(([x, y], i) => later(560 + i * 380, look(x, y)));
+    };
+
     el.addEventListener("pointermove", follow);
     el.addEventListener("pointerleave", rest);
+    el.addEventListener("pointerup", lookAround);
     return () => {
       el.removeEventListener("pointermove", follow);
       el.removeEventListener("pointerleave", rest);
+      el.removeEventListener("pointerup", lookAround);
+      timers.forEach(clearTimeout);
       cancelAnimationFrame(frame);
     };
   }, []);

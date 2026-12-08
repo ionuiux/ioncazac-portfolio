@@ -188,6 +188,15 @@ body {
     animation: blink-closed 170ms steps(1, end) both;
   }
 }
+/* A tap on touch screens (portrait.tsx adds .portrait-tap for the blink). */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-tap .portrait-half {
+    animation: blink-half 170ms steps(1, end) both;
+  }
+  .portrait-tap .portrait-closed {
+    animation: blink-closed 170ms steps(1, end) both;
+  }
+}
 @keyframes blink-half {
   0%,
   25%,
