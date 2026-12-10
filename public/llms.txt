@@ -10,9 +10,9 @@
 
 ## Selected work
 
-- [Flovi](https://ioncazac.com/work/flovi): one customer portal for One Flovi company, built with the help of AI for usage analytics, metrics, interviews and testing. +30% customers, and booking takes about 20 seconds, 20% faster.
-- [Digma](https://ioncazac.com/work/digma): a design system for all IDE plugins and the web app, plus the AI agents experience. Digma was acquired by JetBrains.
-- [Profit.com](https://ioncazac.com/work/profit): an all-in-one trading app for iOS and web, with Arena, a trading game with prizes of up to $30,000 a month.
+- [Flovi](https://ioncazac.com/work/flovi): one customer portal for One Flovi company, built with the help of AI for usage analytics, metrics, interviews and testing. +30% customers, booking takes about 20 seconds (20% faster), 60% fewer "where is my car?" questions and 90% less engineering time per feature.
+- [Digma](https://ioncazac.com/work/digma): a design system for all IDE plugins and the web app, plus the AI agents experience. From about 1.5 weeks to under 2 days from idea to shipped feature. Digma was acquired by JetBrains.
+- [Profit.com](https://ioncazac.com/work/profit): an all-in-one trading app for iOS and web, with Arena, a trading game with prizes of up to $30,000 a month, where about 100,000 active users joined paid tournaments.
 
 ## More
 

@@ -460,7 +460,7 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
         <section className="relative my-12 bg-[var(--accent-dark)] px-6 py-20 text-white sm:my-20 sm:px-12 sm:py-28 lg:px-16">
           {block.sticker && <Sticker src={block.sticker} tilt={12} className="top-8 right-6 w-20 sm:top-12 sm:right-12 sm:w-32" />}
           <Label dark>{block.label}</Label>
-          <div className={`mt-10 grid gap-x-10 gap-y-12 ${block.numbers.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          <div className={`mt-10 grid gap-x-10 gap-y-12 ${block.numbers.length % 3 === 0 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             {block.numbers.map((number) => (
               // Each column is a container so a wide value like "~80%" shrinks to
               // fit its column (it's about 2.8× as wide as its font size) instead

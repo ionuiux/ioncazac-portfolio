@@ -635,8 +635,10 @@ export const caseStudies: CaseStudy[] = [
           { value: "~20 s", label: "To book a transfer" },
           { value: "20%", label: "Faster booking than before" },
           { value: "4 → 1", label: "Four markets, one portal" },
+          { value: "-60%", label: "“Where is my car?” questions after the live map" },
+          { value: "-90%", label: "Engineering time per feature, built once instead of four times" },
         ],
-        text: "The portal works the same way in every market, and it’s faster. Customers follow every transfer live without picking up the phone, and a new feature is built once instead of four times.",
+        text: "The portal works the same way in every market, and it’s faster. Customers follow every transfer live, so questions about where a car is dropped by 60%. And a new feature is built once instead of four times, with 90% less engineering time.",
         sticker: "/work/flovi/signs/lets-roll.svg",
         images: [
           { src: "/artworks/full/flovi-dashboard.webp", alt: "The Flovi live fleet dashboard for four markets", kind: "photo" },
@@ -651,7 +653,8 @@ export const caseStudies: CaseStudy[] = [
         items: [
           { title: "Time to book", text: "From opening the form to a confirmed booking: about 20 seconds after launch, 20% faster than before." },
           { title: "Completed bookings", text: "Bookings that were started and finished, in every market." },
-          { title: "“Where is my car?” questions", text: "The biggest group of support questions before the live map." },
+          { title: "“Where is my car?” questions", text: "The biggest group of support questions before the live map, down 60% after it." },
+          { title: "Engineering time", text: "90% less per feature, now that developers work together on one feature for every market instead of building it four times." },
           { title: "Cost checks", text: "How often finance teams looked at their costs during a billing cycle." },
           { title: "Customers", text: "Up 30% over the project. Sales and the move to one portal both played a part, so this isn't a number for the design alone. The tests below show the design's own effect." },
         ],
@@ -675,7 +678,7 @@ export const caseStudies: CaseStudy[] = [
             hypothesis: "If customers can see where their car is, fewer of them will call to ask.",
             test: "A staged rollout: markets with the live map compared with markets still on the old portal, over the same weeks.",
             metric: "“Where is my car?” support questions per booking.",
-            decision: "The live map became the home page in every market.",
+            decision: "The live map became the home page in every market, and “where is my car?” questions dropped by 60%.",
           },
           {
             title: "The billing cycle",
@@ -928,7 +931,7 @@ export const caseStudies: CaseStudy[] = [
             title: "What happens before the first session?",
             tried: "Onboarding with and without the Next Steps cards, in an A/B test with early users.",
             learned: "The first experience is waiting for the mouthguard to be made, and people wanted to know what happens next.",
-            changed: "Four Next Steps cards. Registration completion reached about 80% for early users.",
+            changed: "Four Next Steps cards. Registration completion rose from 35% to about 80% for early users.",
           },
           {
             title: "When the signal drops",
@@ -1061,11 +1064,11 @@ export const caseStudies: CaseStudy[] = [
         type: "results",
         label: "Outcomes",
         numbers: [
-          { value: "~80%", label: "Registration completion for early users" },
+          { value: "~80%", label: "Registration completion for early users, up from 35%" },
           { value: "25", label: "Interviews with real athletes" },
           { value: "~50", label: "Iterations on the main flows" },
         ],
-        text: "We tracked registration completion in Mixpanel, and it reached about 80% for early users. Athletes go from impression kit to their first session, record reliably even in tough conditions, and review more than 20 metrics in three clear views.",
+        text: "We tracked registration completion in Mixpanel: it rose from 35% to about 80% for early users. Athletes go from impression kit to their first session, record reliably even in tough conditions, and review more than 20 metrics in three clear views.",
       },
       {
         type: "experiments",
@@ -1078,7 +1081,7 @@ export const caseStudies: CaseStudy[] = [
             hypothesis: "If people know what happens between ordering and the first session, more of them will finish registering.",
             test: "An A/B test of onboarding with and without the Next Steps cards.",
             metric: "Registration completion in Mixpanel.",
-            decision: "The Next Steps cards shipped. Registration completion reached about 80% for early users.",
+            decision: "The Next Steps cards shipped. Registration completion rose from 35% to about 80% for early users.",
           },
           {
             title: "Three views, not one dashboard",
@@ -1339,7 +1342,7 @@ export const caseStudies: CaseStudy[] = [
             title: "A reason to come back",
             tried: "An A/B test of tournaments and daily wins against plain paper trading.",
             learned: "Paper trading on its own got boring after a week. Rankings, prizes and short challenges brought people back.",
-            changed: "Tournaments, 1-to-1 battles, leaderboards and daily wins in Arena.",
+            changed: "Tournaments, 1-to-1 battles, leaderboards and daily wins in Arena, where about 100,000 active users joined paid tournaments.",
           },
         ],
       },
@@ -1472,12 +1475,12 @@ export const caseStudies: CaseStudy[] = [
         type: "results",
         label: "Outcomes",
         numbers: [
+          { value: "100k", label: "Active users who joined paid tournaments in Arena" },
           { value: "5M", label: "Unique users at the peak" },
-          { value: "$18M", label: "Raised in investment" },
           { value: "4.8", label: "App Store rating, out of 5" },
           { value: "95%", label: "User satisfaction in our internal surveys" },
         ],
-        text: "Profit.com grew to around 5 million unique users at its peak, kept a 4.8 rating on the App Store and raised $18\u00a0million in investment. We tracked success in Mixpanel, and internal surveys put user satisfaction at about 95%.",
+        text: "About 100,000 active users joined paid tournaments in Arena. Profit.com grew to around 5 million unique users at its peak, kept a 4.8 rating on the App Store and raised $18\u00a0million in investment. We tracked success in Mixpanel, and internal surveys put user satisfaction at about 95%.",
       },
       {
         type: "experiments",
@@ -1490,7 +1493,7 @@ export const caseStudies: CaseStudy[] = [
             hypothesis: "If Arena adds rankings, prizes and short challenges, people come back every day instead of dropping off after a week.",
             test: "An A/B test of tournaments and daily wins against plain paper trading.",
             metric: "How many people come back each day and each week.",
-            decision: "Tournaments, 1-to-1 battles, leaderboards and daily wins shipped in Arena.",
+            decision: "Tournaments, 1-to-1 battles, leaderboards and daily wins shipped in Arena. About 100,000 active users joined paid tournaments.",
           },
           {
             title: "Simple first, depth on demand",
@@ -1621,7 +1624,7 @@ export const caseStudies: CaseStudy[] = [
         text: "I defined the problem from two sides: the developers using Digma and the engineers building it.",
         items: [
           { title: "What people said", text: "Developers in interviews and demos, at conferences and online, found the same things looked and worked differently from one panel to the next. Engineers said every feature started almost from zero." },
-          { title: "What the data showed", text: "An audit of every screen in the IDE plugins and the web app counted the many versions of the same buttons, issue cards, tooltips and empty states." },
+          { title: "What the data showed", text: "An audit of every screen in the IDE plugins and the web app counted the many versions of the same buttons, issue cards, tooltips and empty states: 12 versions of the button alone." },
           { title: "The problem", text: "Digma's UI looks and works differently next to developers' code, and every new feature takes too long to build." },
           { title: "Success metrics", text: "Time from idea to shipped feature, and support tickets a month." },
           { title: "Guardrails", text: "Feature use in Mixpanel, so speed didn't come at the cost of quality." },
@@ -1635,7 +1638,7 @@ export const caseStudies: CaseStudy[] = [
         items: [
           {
             title: "One pattern, many versions",
-            text: "The same elements, like buttons, issue cards, tooltips and empty states, were built again and again, each a bit different.",
+            text: "The same elements, like buttons, issue cards, tooltips and empty states, were built again and again, each a bit different. There were 12 versions of the button alone.",
             change: "One design system, with one documented version of each element.",
           },
           {
@@ -1714,7 +1717,7 @@ export const caseStudies: CaseStudy[] = [
           {
             title: "Count what exists",
             tried: "An audit of every screen in the IDE plugins and the web app, grouped by pattern.",
-            learned: "The same buttons, issue cards, tooltips and empty states were built again and again, each a bit different.",
+            learned: "The same buttons, issue cards, tooltips and empty states were built again and again, each a bit different: 12 versions of the button alone.",
             changed: "Foundations first: icons, typography and states.",
           },
           {
@@ -1727,7 +1730,7 @@ export const caseStudies: CaseStudy[] = [
             title: "Built with the engineers",
             tried: "Rolling the component library out to the whole development team, with every variant and state documented and versioned.",
             learned: "Engineers built most screens themselves, so they needed parts they could use without a designer.",
-            changed: "New features built from shared parts, in under 2 days from idea to shipped.",
+            changed: "New features built from shared parts, in under 2 days from idea to shipped instead of about 1.5 weeks.",
           },
         ],
       },
@@ -1852,7 +1855,8 @@ export const caseStudies: CaseStudy[] = [
         label: "Outcomes",
         numbers: [
           { value: "~80%", label: "Enterprise adoption among the companies we pitched" },
-          { value: "<2", label: "Days from idea to shipped feature, with the design system" },
+          { value: "<2", label: "Days from idea to shipped feature, down from about 1.5 weeks" },
+          { value: "12 → 1", label: "Versions of the button, down to one" },
           { value: "~10", label: "Support tickets a month, a sign of strong adoption" },
         ],
         text: "Digma was Product of the Day and Product of the Week on Product Hunt in its second launch. We tracked success in Mixpanel: around 80% of the enterprises we pitched adopted Digma, and support stayed at about 10 tickets a month. Digma was later acquired by JetBrains.",
@@ -1869,7 +1873,7 @@ export const caseStudies: CaseStudy[] = [
             test: "Time from idea to shipped feature, before and after the design system, plus a survey with the engineers.",
             metric: "Days from idea to shipped feature.",
             guardrail: "Support tickets a month.",
-            decision: "The design system became the base for every new feature, down to under 2 days from idea to shipped.",
+            decision: "The design system became the base for every new feature: from about 1.5 weeks to under 2 days from idea to shipped.",
           },
           {
             title: "The shared issue card",
