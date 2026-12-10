@@ -182,6 +182,18 @@ export type StoryBlock = (
       text: string;
       items: { title: string; hypothesis: string; test: string; metric: string; guardrail?: string; decision: string }[];
     }
+  // Moments of delight: details that make the product feel good to use, each
+  // with a picture.
+  | { type: "delight"; label: string; heading: string; text: string; items: { title: string; text: string; image: StoryImage }[] }
+  // How the design got there, round by round: what was tried, what was
+  // learned, what changed.
+  | {
+      type: "iterations";
+      label: string;
+      heading: string;
+      text: string;
+      rounds: { title: string; tried: string; learned: string; changed: string }[];
+    }
   // Big numbers that count up, on a dark panel.
   | { type: "results"; label: string; numbers: { value: string; label: string }[]; text: string; images?: StoryImage[]; sticker?: string }
   // `image` is a big photo beside the quote; `photo` a small round one by the name.
@@ -487,6 +499,33 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "iterations",
+        chapter: 4,
+        label: "Iteration",
+        heading: "Three rounds, *tested with customers.*",
+        text: "I didn't hand over a finished design. Each idea went to customers as a working prototype, and what they did decided the next round.",
+        rounds: [
+          {
+            title: "Fix each market, or merge them?",
+            tried: "Fixing each market's portal on its own, next to one portal for all four markets.",
+            learned: "Customers in every market did the same few tasks, in the same order. Only currency, VAT, office rules and opening hours differed.",
+            changed: "One portal on a shared design system, with the market differences in content and settings.",
+          },
+          {
+            title: "How should customers see their transfers?",
+            tried: "With the help of AI, I turned the usage patterns into charts, tables, timelines, maps and simple counts, and built the strongest ideas as working prototypes with realistic data.",
+            learned: "In tests with customers in each market, the simplest version worked best. The first thing they wanted to know was where their car was.",
+            changed: "A live map with status counts and the latest reservations became the home page.",
+          },
+          {
+            title: "A faster booking form",
+            tried: "A form that asks one thing at a time and fills in what past bookings already tell us, built as a coded prototype. We compared how long each step took, then ran it against the old form in an A/B test.",
+            learned: "Past bookings had the same details in most fields every time, so customers shouldn't have to type them.",
+            changed: "The new form shipped to everyone. Booking takes about 20 seconds, 20% faster than before.",
+          },
+        ],
+      },
+      {
         type: "fixes",
         label: "Key decisions",
         heading: "Five problems. *Five decisions.*",
@@ -522,6 +561,34 @@ export const caseStudies: CaseStudy[] = [
             solution: "The current billing cycle, with trips so far and an estimated total, is always one click away.",
             why: "Finance teams only looked at costs when the invoice arrived. They wanted to see the total grow during the cycle, so they could plan for it.",
             image: { src: "/work/flovi/billing-cycle.webp", alt: "Current billing cycle summary with trips and estimated total", kind: "card" },
+          },
+        ],
+      },
+      {
+        type: "delight",
+        label: "Moments of delight",
+        heading: "Small surprises *that save time.*",
+        text: "Beyond getting the job done, a few moments make the portal feel like it's on the customer's side.",
+        items: [
+          {
+            title: "The form already knows",
+            text: "Offices, addresses and opening hours fill themselves in, and pickup and drop-off times come from office hours. Customers only change what's different this time.",
+            image: { src: "/work/flovi/schedule.png", alt: "Schedule: delivery date and time slots, with when the car should depart", kind: "card" },
+          },
+          {
+            title: "Watch your car arrive",
+            text: "Every transfer has a live driver card with the route and when the car will arrive, so nobody has to call to ask.",
+            image: { src: "/work/flovi/tracking.webp", alt: "Live driver card with route progress and arrival time", kind: "card" },
+          },
+          {
+            title: "No surprise invoices",
+            text: "During the billing cycle, finance teams watch the trips so far and an estimated total grow, so the invoice holds no surprises.",
+            image: { src: "/work/flovi/billing-cycle.webp", alt: "Current billing cycle summary with trips and estimated total", kind: "card" },
+          },
+          {
+            title: "A friendly thank-you",
+            text: "A confirmed booking ends with a Flovi illustration and a thank-you, here in Finnish: “Kiitos, varaus onnistui”.",
+            image: { src: "/work/flovi/booked.webp", alt: "Flovi illustration of a booking confirmed: “Kiitos, varaus onnistui” (Thanks, your booking is confirmed)", kind: "illustration" },
           },
         ],
       },
@@ -845,6 +912,33 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "iterations",
+        chapter: 4,
+        label: "Iteration",
+        heading: "About 50 iterations, *tested with athletes.*",
+        text: "The hardware and algorithms kept changing, so the app was never finished in one go. Every iteration went to athletes on prototypes and in Maze tests, and what they did shaped the next one.",
+        rounds: [
+          {
+            title: "One dashboard or three views?",
+            tried: "One long dashboard with every metric, against three views: heart rate, movement and impacts. Both went to athletes in Maze tests.",
+            learned: "Athletes didn't want to read sensor charts. They wanted to know how hard they worked, how they moved and whether they took a hit.",
+            changed: "Three views, each answering one question, with more detail one tap away.",
+          },
+          {
+            title: "What happens before the first session?",
+            tried: "Onboarding with and without the Next Steps cards, in an A/B test with early users.",
+            learned: "The first experience is waiting for the mouthguard to be made, and people wanted to know what happens next.",
+            changed: "Four Next Steps cards. Registration completion reached about 80% for early users.",
+          },
+          {
+            title: "When the signal drops",
+            tried: "Testing with real session data, where the mouthguard lost signal and battery mid-game.",
+            learned: "For a mouthguard in a moving athlete's mouth, a dropped connection is normal, not an error.",
+            changed: "Signal and battery always on screen, and a reconnecting state instead of an error.",
+          },
+        ],
+      },
+      {
         type: "text",
         label: "AI in my process",
         heading: "AI-assisted, *from research to testing.*",
@@ -887,6 +981,34 @@ export const caseStudies: CaseStudy[] = [
             problem: "The hardware and algorithms kept changing.",
             solution: "A design system with every component and state documented, so screens could change fast and still stay consistent. Even toasts have their types, placement and motion specified.",
             why: "The device’s limits and the algorithms changed often. Documented components let the screens change fast without drifting apart.",
+            image: { src: "/work/orb/toasts.webp", alt: "Toast specification: three types, placement and motion", kind: "card" },
+          },
+        ],
+      },
+      {
+        type: "delight",
+        label: "Moments of delight",
+        heading: "Answers that *feel personal.*",
+        text: "Wearable data can feel cold. A few details make the app feel like it knows the athlete.",
+        items: [
+          {
+            title: "The wait becomes part of it",
+            text: "While the mouthguard is made from their impression, four Next Steps cards show athletes what happens next.",
+            image: { src: "/work/orb/next-steps-screen.webp", alt: "Next Steps: what happens after you send your impression, in four cards", kind: "screen" },
+          },
+          {
+            title: "Every hit, mapped",
+            text: "Each impact shows its g-force on each side and where it landed.",
+            image: { src: "/work/orb/impacts.webp", alt: "Impacts with the average g-force per side and the impact region", kind: "photo", position: "50% 40%" },
+          },
+          {
+            title: "Tips for a better reading",
+            text: "Readings come with short tips. For heart rate: don't talk, swallow or move your tongue.",
+            image: { src: "/work/orb/measuring.webp", alt: "Measuring heart rate in beats per minute, with a tip for the best reading", kind: "screen" },
+          },
+          {
+            title: "Feedback that stays out of the way",
+            text: "Toasts slide in from the right and out to the left in 300ms, and are gone after three seconds, so they never get in the way of a game.",
             image: { src: "/work/orb/toasts.webp", alt: "Toast specification: three types, placement and motion", kind: "card" },
           },
         ],
@@ -1195,6 +1317,33 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "iterations",
+        chapter: 4,
+        label: "Iteration",
+        heading: "Prototypes first, *then development.*",
+        text: "Clickable prototypes let us test the main flows with beginners and active traders before anything went into development, and the results decided what changed.",
+        rounds: [
+          {
+            title: "Where does everything live?",
+            tried: "Card sorting and surveys on how people group markets, news, community and practice.",
+            learned: "No app served the beginner, the competitive player and the active trader at once.",
+            changed: "One app with five tabs: Discover, Watchlist, Arena, Chat and Wallet, with Arena in the middle.",
+          },
+          {
+            title: "Simple first, depth on demand",
+            tried: "Usability tests of a ticker with beginners and with active traders.",
+            learned: "Active traders wanted pro charts, and the same charts confused beginners.",
+            changed: "Every ticker starts simple. Advanced charts are one tap away.",
+          },
+          {
+            title: "A reason to come back",
+            tried: "An A/B test of tournaments and daily wins against plain paper trading.",
+            learned: "Paper trading on its own got boring after a week. Rankings, prizes and short challenges brought people back.",
+            changed: "Tournaments, 1-to-1 battles, leaderboards and daily wins in Arena.",
+          },
+        ],
+      },
+      {
         type: "text",
         label: "AI in my process",
         heading: "AI for data, research *and fast prototypes.*",
@@ -1237,6 +1386,34 @@ export const caseStudies: CaseStudy[] = [
             solution: "A custom design system built on native iOS components, with the same styles and patterns on the web. Arena got its own components, with every state and rule documented.",
             why: "Building on what iOS already does well kept the app fast and familiar, and one system kept iOS and web the same.",
             image: { src: "/work/profit/arena-states.webp", alt: "Every state of the 1-to-1 and tournament cards, with the rules behind them", kind: "card" },
+          },
+        ],
+      },
+      {
+        type: "delight",
+        label: "Moments of delight",
+        heading: "Trading, *made fun.*",
+        text: "Profit.com is a finance app people played. These moments turned practice into something people came back for.",
+        items: [
+          {
+            title: "Real prizes for virtual trades",
+            text: "Arena tournaments and 1-to-1 battles, with real prizes of up to $30,000 a month.",
+            image: { src: "/work/profit/arena.webp", alt: "Arena trading screen in the Cash Kings tournament", kind: "screen" },
+          },
+          {
+            title: "The last minute counts",
+            text: "In the last minute of a game the timer turns red, and a green dot shows what changed while you were away.",
+            image: { src: "/work/profit/arena-states.webp", alt: "Every state of the 1-to-1 and tournament cards, with the rules behind them", kind: "card" },
+          },
+          {
+            title: "Type $BTC, get a live price",
+            text: "In group chats, typing a ticker brings up a live price card, and people react to the news with a bull or a bear.",
+            image: { src: "/work/profit/chat-group.webp", alt: "Group chat with live ticker cards", kind: "screen" },
+          },
+          {
+            title: "The Weekly Brief, on the go",
+            text: "The Weekly Brief is one tap from Discover, with audio for listening on the go.",
+            image: { src: "/work/profit/weekly-brief-flow.webp", alt: "From Discover to the subscription plans and the Weekly Brief audio player", kind: "card" },
           },
         ],
       },
@@ -1528,6 +1705,33 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        type: "iterations",
+        chapter: 4,
+        label: "Iteration",
+        heading: "From an audit *to a system, step by step.*",
+        text: "I didn't design the whole system up front. Each step went to the engineers and developers who would use it, and what they said shaped the next one.",
+        rounds: [
+          {
+            title: "Count what exists",
+            tried: "An audit of every screen in the IDE plugins and the web app, grouped by pattern.",
+            learned: "The same buttons, issue cards, tooltips and empty states were built again and again, each a bit different.",
+            changed: "Foundations first: icons, typography and states.",
+          },
+          {
+            title: "One issue card",
+            tried: "Usability tests with developers working through real issues in the IDE, with the new panels and a shared issue card.",
+            learned: "Digma lives in narrow side panels, and every new issue type used to start its layout from zero.",
+            changed: "One compact card for N+1 queries, bottlenecks, slow queries and errors.",
+          },
+          {
+            title: "Built with the engineers",
+            tried: "Rolling the component library out to the whole development team, with every variant and state documented and versioned.",
+            learned: "Engineers built most screens themselves, so they needed parts they could use without a designer.",
+            changed: "New features built from shared parts, in under 2 days from idea to shipped.",
+          },
+        ],
+      },
+      {
         type: "text",
         label: "AI in my process",
         heading: "AI for analysis *and quick prototypes.*",
@@ -1559,6 +1763,42 @@ export const caseStudies: CaseStudy[] = [
             solution: "Components that follow the look of the editor around them, so Digma feels like part of the IDE and not a web page inside it.",
             why: "Developers spend all day in their editor. Anything that looked out of place next to their code felt like noise.",
             image: { src: "/work/digma/ide-panel.webp", alt: "The Digma panel in the IDE: a code nexus point and a bottleneck", kind: "card" },
+          },
+        ],
+      },
+      {
+        type: "specs",
+        chapter: 5,
+        label: "Complex made simple",
+        heading: "Observability data, *readable next to the code.*",
+        text: "Digma works with traces and performance data, a lot of detail for a narrow side panel. The design turned it into a few clear answers, right where developers write code.",
+        items: [
+          { title: "From traces to an issue", text: "Performance data becomes one issue card next to the code that causes it: an N+1 query, a bottleneck, a slow query or an error." },
+          { title: "What to do next", text: "Every issue comes with its actions: dismiss it, recheck it or trace it." },
+          { title: "When it matters", text: "Errors show where and when they started, with a warning when they could affect production." },
+          { title: "From incident to fix", text: "In production, a team of AI agents works through an incident step by step, and developers follow along." },
+        ],
+      },
+      {
+        type: "delight",
+        label: "Moments of delight",
+        heading: "Little things *developers notice.*",
+        text: "Developers are a tough audience. These details made Digma feel like part of their tools.",
+        items: [
+          {
+            title: "Feels like part of the IDE",
+            text: "Components follow the look of the editor around them, so Digma never looks like a web page inside the IDE.",
+            image: { src: "/work/digma/ide-panel.webp", alt: "The Digma panel in the IDE: a code nexus point and a bottleneck", kind: "card" },
+          },
+          {
+            title: "Watch the agents work",
+            text: "Developers follow a team of AI agents, from Watchman and Triage to Code Resolution and a Validator, as they investigate an incident, and can chat with them.",
+            image: { src: "/work/digma/agents-screen.webp", alt: "Incident view with AI agents working through an issue", kind: "screen" },
+          },
+          {
+            title: "Connect in a few steps",
+            text: "Teams connect their own tools through MCP servers and a setup wizard with ready code snippets.",
+            image: { src: "/work/digma/wizard.webp", alt: "Setup wizard with a code snippet for an integration", kind: "card" },
           },
         ],
       },

@@ -137,6 +137,50 @@ function Block({ block, study }: { block: StoryBlock; study: CaseStudy }) {
           <FactSheet items={block.items} />
         </section>
       );
+    case "delight":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <ul className={`mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 ${block.items.length === 3 ? "lg:grid-cols-3" : ""}`}>
+            {block.items.map((item) => (
+              <li key={item.title}>
+                <Panel image={item.image} />
+                <h3 className="mt-6 text-2xl font-bold tracking-[-0.02em]">{item.title}</h3>
+                <p className="mt-2 text-[17px] leading-relaxed text-neutral-600">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    case "iterations":
+      return (
+        <section className="py-24 sm:py-32">
+          <Heading label={block.label} heading={block.heading} text={block.text} />
+          <ol className={`mt-14 grid gap-px border border-line bg-line ${block.rounds.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
+            {block.rounds.map((round, i) => (
+              <li key={round.title} data-reveal className="rise flex flex-col bg-background p-7 sm:p-9">
+                <p className="text-[14px] font-semibold text-[var(--accent)] tabular-nums">Round {String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em]">{round.title}</h3>
+                <dl className="mt-6 space-y-4">
+                  {[
+                    ["What we tried", round.tried],
+                    ["What we learned", round.learned],
+                  ].map(([name, text]) => (
+                    <div key={name}>
+                      <dt className="text-[13px] font-bold text-[var(--accent)]">{name}</dt>
+                      <dd className="mt-1 text-[16px] leading-relaxed text-neutral-600">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-6 border-t border-line pt-5 sm:mt-auto">
+                  <SubLabel>What changed</SubLabel>
+                  <p className="mt-1.5 text-[16px] leading-relaxed font-bold">{round.changed}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
     case "methods":
       return (
         <section className="py-24 sm:py-32">
